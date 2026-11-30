@@ -60,7 +60,7 @@ export async function updateCurrentUser({ password, fullName, avatar }) {
   if (error) throw new Error(error.message);
   if (!avatar) return data;
 
-  // 2. upload the avatar image 生成唯一文件名
+  // 2. upload the avatar image under a unique file name
   const fileName = `avatar-${data.user.id}-${Math.random()}`;
 
   const { error: storageError } = await supabase.storage

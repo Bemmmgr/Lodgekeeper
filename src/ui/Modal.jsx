@@ -53,10 +53,11 @@ const Button = styled.button`
   }
 `;
 
-/*  why react portal
-引入 React Portal，是为了把某个组件的 DOM 节点渲染到当前组件树之外的位置，但它依然保留在原来的 React 组件逻辑树 中。
-
-最常见的原因是：解决层级和布局限制问题
+/* Why a React portal:
+The modal's DOM node is rendered outside the parent component's DOM tree
+(directly under document.body) while staying in the same React tree, so
+context and events still work. This avoids stacking-context and overflow
+problems from parent layouts.
 */
 
 // coumpound component

@@ -13,7 +13,7 @@ function SortBy({ options }) {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set("sortBy", nextSort);
 
-    // 关键：排序变化后回到第一页，避免越界 range
+    // Reset to page 1 when the sort order changes, so the requested range stays valid
     if (nextParams.get("page")) nextParams.set("page", "1");
 
     setSearchParams(nextParams);
