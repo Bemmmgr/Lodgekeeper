@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as HotToast from "react-hot-toast";
 import App from "./App";
 
 vi.mock("./services/apiAuth", () => ({
@@ -9,6 +10,17 @@ vi.mock("./services/apiAuth", () => ({
   }),
   logout: async () => {},
 }));
+const toaster = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
+vi.mock("react-hot-toast", async (importOriginal) => {
+  const actual = await importOriginal<typeof HotToast>();
+  return {
+    ...actual,
+    Toaster: (props: Record<string, unknown>) => {
+      toaster.props = props;
+      return null;
+    },
+  };
+});
 vi.mock("./pages/Dashboard", () => ({ default: () => <p>dashboard page</p> }));
 
 beforeEach(() => {
@@ -16,11 +28,21 @@ beforeEach(() => {
   window.history.pushState({}, "", "/");
 });
 
-describe("App routing", () => {
+describe("App shell", () => {
   it("redirects the root path to the dashboard for a signed-in user", async () => {
     render(<App />);
 
     expect(await screen.findByText("dashboard page")).toBeTruthy();
     expect(window.location.pathname).toBe("/dashboard");
+  });
+
+  it("passes notification options to the Toaster under the supported prop name", () => {
+    render(<App />);
+
+    expect(toaster.props).not.toHaveProperty("toasterOptions");
+    expect(toaster.props.toastOptions).toMatchObject({
+      success: { duration: 3000 },
+      error: { duration: 3000 },
+    });
   });
 });

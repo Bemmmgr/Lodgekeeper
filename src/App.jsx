@@ -67,7 +67,7 @@ function App() {
           position="top-center"
           gutter={12}
           containerStyle={{ margin: "8px" }}
-          toasterOptions={{
+          toastOptions={{
             success: { duration: 3000 },
             error: { duration: 3000 },
             style: {
