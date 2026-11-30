@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect } from "react";
+import { useEffect } from "react";
+import { DarkModeContext } from "./darkMode";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
 
-// 
-const DarkModeContext = createContext();
 function DarkModeProvider({ children }) {
   const [isDarkMode, setIsDarkMode] = useLocalStorageState(
     window.matchMedia("(prefers-color-scheme: dark)").matches,
@@ -33,11 +32,4 @@ function DarkModeProvider({ children }) {
   );
 }
 
-function useDarkMode() {
-  const context = useContext(DarkModeContext);
-  if (context === undefined)
-    throw new Error("DarkMode context was used outside of DarkModeProvider");
-  return context;
-}
-
-export { DarkModeProvider, useDarkMode };
+export { DarkModeProvider };

@@ -1,5 +1,5 @@
 import ButtonIcon from "./ButtonIcon";
-import { useDarkMode } from "../context/DarkModeContext";
+import { useDarkMode } from "../context/useDarkMode";
 import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi2";
 
 // implementing dark mode with css variables

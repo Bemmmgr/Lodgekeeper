@@ -1,6 +1,5 @@
 import styled from "styled-components";
 import { useUser } from "./useUser";
-import { use } from "react";
 
 const StyledUserAvatar = styled.div`
   display: flex;
