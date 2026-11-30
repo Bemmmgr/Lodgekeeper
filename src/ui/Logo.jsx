@@ -1,22 +1,47 @@
 import styled from "styled-components";
-import { useDarkMode } from "../context/useDarkMode";
 
 const StyledLogo = styled.div`
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--color-brand-600);
 `;
 
-const Img = styled.img`
-  height: 9.6rem;
-  width: auto;
+const Wordmark = styled.span`
+  font-size: 2.4rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-grey-700);
 `;
+
+// Inline SVG so the mark follows the active theme through CSS variables
+function LogoMark() {
+  return (
+    <svg
+      width="56"
+      height="56"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 23 24 8l19 15" />
+      <path d="M10 19v21h28V19" />
+      <path d="M20 40V29h8v11" />
+      <path d="M33 13V7h4v9" />
+    </svg>
+  );
+}
 
 function Logo() {
-  const { isDarkMode } = useDarkMode();
-  const src = isDarkMode ? "/logo-dark.png" : "/logo-light.png";
-
   return (
     <StyledLogo>
-      <Img src={src} alt="Logo" />
+      <LogoMark />
+      <Wordmark>Lodgekeeper</Wordmark>
     </StyledLogo>
   );
 }
