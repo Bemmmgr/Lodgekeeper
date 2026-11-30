@@ -20,7 +20,8 @@ function Sidebar() {
       <Logo />
       <MainNav />
 
-      <Uploader />
+      {/* Sample-data reset tool: development builds only, never shipped */}
+      {import.meta.env.DEV && <Uploader />}
     </StyledSidebar>
   );
 }
