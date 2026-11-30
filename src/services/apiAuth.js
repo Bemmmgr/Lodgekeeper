@@ -67,7 +67,7 @@ export async function updateCurrentUser({ password, fullName, avatar }) {
     .from("avatars")
     .upload(fileName, avatar);
 
-  if (error) throw new Error(storageError.message);
+  if (storageError) throw new Error(storageError.message);
 
   // 3. update avatar in the user
   const avatarUrl = `${supabaseUrl}/storage/v1/object/public/avatars/${fileName}`;
