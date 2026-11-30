@@ -12,9 +12,8 @@ export function useLogin() {
     mutationFn: ({ email, password }) => loginApi({ email, password }),
 
     onSuccess: (user) => {
-      //   console.log(user);
-      //   munally set data in the react query cache
-      queryClient.setQueryData(["user", user.user]);
+      // Seed the cache with the signed-in user so protected routes render immediately
+      queryClient.setQueryData(["user"], user.user);
       navigate("/dashboard", { replace: true });
     },
 
