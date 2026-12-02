@@ -8,6 +8,10 @@
 -- service role and so bypasses row-level security. Admins can change roles,
 -- names and remove staff; the database keeps at least one admin.
 --
+-- Demo accounts (is_demo) are for visitors of the public demo. They only see
+-- other demo accounts and cannot change, remove or invite staff; the
+-- invite-staff function and the reset script check the same flag.
+--
 -- Re-runnable. Run in the Supabase SQL Editor BEFORE supabase/policies.sql.
 
 begin;
@@ -20,6 +24,8 @@ create table if not exists public.staff (
   invited_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+alter table public.staff add column if not exists is_demo boolean not null default false;
 
 alter table public.staff enable row level security;
 
@@ -46,10 +52,22 @@ as $$
   select exists (select 1 from public.staff where id = (select auth.uid()) and role = 'admin');
 $$;
 
+create or replace function public.is_demo()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.staff where id = (select auth.uid()) and is_demo);
+$$;
+
 revoke execute on function public.is_staff() from public, anon;
 revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.is_demo() from public, anon;
 grant execute on function public.is_staff() to authenticated;
 grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_demo() to authenticated;
 
 -- Never remove or demote the last admin
 create or replace function public.keep_one_admin()
@@ -82,9 +100,13 @@ drop policy if exists "staff read staff"     on public.staff;
 drop policy if exists "admin update staff"   on public.staff;
 drop policy if exists "admin delete staff"   on public.staff;
 
-create policy "staff read staff"   on public.staff for select to authenticated using ((select public.is_staff()));
+-- Demo visitors see only the demo accounts, so real names and emails stay private
+create policy "staff read staff"   on public.staff for select to authenticated
+  using ((select public.is_staff()) and (is_demo or not (select public.is_demo())));
 create policy "admin update staff" on public.staff for update to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy "admin delete staff" on public.staff for delete to authenticated using ((select public.is_admin()));
+  using ((select public.is_admin()) and not (select public.is_demo()))
+  with check ((select public.is_admin()) and not (select public.is_demo()));
+create policy "admin delete staff" on public.staff for delete to authenticated
+  using ((select public.is_admin()) and not (select public.is_demo()));
 
 commit;

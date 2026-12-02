@@ -136,4 +136,10 @@ create policy "owner update avatars" on storage.objects for update to authentica
 create policy "owner delete avatars" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and owner_id = (select auth.uid())::text);
 
+-- Uploads: images only, at most 2 MB (also limits what demo visitors can store)
+update storage.buckets
+set file_size_limit = 2097152,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+where id in ('cabin-images', 'avatars');
+
 commit;

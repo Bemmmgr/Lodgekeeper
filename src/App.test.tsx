@@ -23,7 +23,7 @@ vi.mock("react-hot-toast", async (importOriginal) => {
   };
 });
 vi.mock("./services/apiStaff", () => ({
-  getStaffMember: async () => ({ id: "admin-id", email: "admin@example.com", full_name: "Ada Admin", role: "admin", created_at: "" }),
+  getStaffMember: async () => ({ id: "admin-id", email: "admin@example.com", full_name: "Ada Admin", role: "admin", is_demo: false, created_at: "" }),
 }));
 vi.mock("./pages/Dashboard", () => ({ default: () => <p>dashboard page</p> }));
 

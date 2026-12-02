@@ -9,6 +9,10 @@ export function useCurrentStaff(): StaffMember | null {
 }
 
 /** Whether to show admin-only controls. The database enforces the same rule. */
+export function useIsDemo(): boolean {
+  return useCurrentStaff()?.is_demo === true;
+}
+
 export function useIsAdmin(): boolean {
   return useCurrentStaff()?.role === "admin";
 }

@@ -4,7 +4,7 @@ import { handleInvite, type InviteDeps } from "./handler";
 function deps(overrides: Partial<InviteDeps> = {}): InviteDeps {
   return {
     getCaller: vi.fn(async () => ({ id: "admin-1" })),
-    getRole: vi.fn(async () => "admin"),
+    getStaff: vi.fn(async () => ({ role: "admin", isDemo: false })),
     invite: vi.fn(async () => ({ id: "new-user" })),
     insertStaff: vi.fn(async () => true),
     ...overrides,
@@ -29,10 +29,16 @@ describe("invite-staff handler", () => {
   });
 
   it("refuses callers who are not admins, before reading the request", async () => {
-    const d = deps({ getRole: async () => "front_desk" });
+    const d = deps({ getStaff: async () => ({ role: "front_desk", isDemo: false }) });
     expect(await handleInvite("Bearer token", body, d)).toEqual({ status: 403, body: { error: "Only admins can invite staff." } });
     expect(d.invite).not.toHaveBeenCalled();
-    expect((await handleInvite("Bearer token", body, deps({ getRole: async () => null }))).status).toBe(403);
+    expect((await handleInvite("Bearer token", body, deps({ getStaff: async () => null }))).status).toBe(403);
+  });
+
+  it("refuses demo admins, so visitors cannot send email through the project", async () => {
+    const d = deps({ getStaff: async () => ({ role: "admin", isDemo: true }) });
+    expect(await handleInvite("Bearer token", body, d)).toEqual({ status: 403, body: { error: "Invitations are turned off in the demo." } });
+    expect(d.invite).not.toHaveBeenCalled();
   });
 
   it("validates email, name, role and redirect address", async () => {

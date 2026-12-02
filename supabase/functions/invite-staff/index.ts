@@ -34,9 +34,9 @@ Deno.serve(async (request: Request) => {
       const { data, error } = await admin.auth.getUser(jwt);
       return error || !data.user ? null : { id: data.user.id };
     },
-    getRole: async (userId) => {
-      const { data } = await admin.from("staff").select("role").eq("id", userId).maybeSingle();
-      return data?.role ?? null;
+    getStaff: async (userId) => {
+      const { data } = await admin.from("staff").select("role, is_demo").eq("id", userId).maybeSingle();
+      return data ? { role: data.role, isDemo: data.is_demo === true } : null;
     },
     invite: async (email, fullName, redirectTo) => {
       const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { data: { fullName }, redirectTo });

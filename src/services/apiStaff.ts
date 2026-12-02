@@ -1,17 +1,18 @@
 import supabase from "./supabase";
 import { isStaffRole, type StaffMember, type StaffRole } from "../features/staff/staffTypes";
 
-const COLUMNS = "id, email, full_name, role, created_at";
+const COLUMNS = "id, email, full_name, role, is_demo, created_at";
 
 function parseStaff(row: unknown): StaffMember | null {
   if (!row || typeof row !== "object") return null;
-  const { id, email, full_name, role, created_at } = row as Record<string, unknown>;
+  const { id, email, full_name, role, is_demo, created_at } = row as Record<string, unknown>;
   if (typeof id !== "string" || typeof email !== "string" || !isStaffRole(role)) return null;
   return {
     id,
     email,
     full_name: typeof full_name === "string" ? full_name : "",
     role,
+    is_demo: is_demo === true,
     created_at: typeof created_at === "string" ? created_at : "",
   };
 }

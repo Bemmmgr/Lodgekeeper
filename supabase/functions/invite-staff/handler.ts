@@ -6,8 +6,8 @@ export type StaffRole = "admin" | "front_desk";
 export interface InviteDeps {
   /** The user behind a JWT, or null if the token is invalid. */
   getCaller(jwt: string): Promise<{ id: string } | null>;
-  /** The staff role of a user, or null if they are not staff. */
-  getRole(userId: string): Promise<string | null>;
+  /** The staff record of a user, or null if they are not staff. */
+  getStaff(userId: string): Promise<{ role: string; isDemo: boolean } | null>;
   /** Sends the invitation email and creates the auth user. */
   invite(email: string, fullName: string, redirectTo: string | undefined): Promise<{ id: string } | { error: "exists" | "failed" }>;
   insertStaff(row: { id: string; email: string; full_name: string; role: StaffRole; invited_by: string }): Promise<boolean>;
@@ -44,7 +44,10 @@ export async function handleInvite(authorization: string | null, body: unknown, 
   if (!jwt) return { status: 401, body: { error: "Sign in to invite staff." } };
   const caller = await deps.getCaller(jwt);
   if (!caller) return { status: 401, body: { error: "Your session has expired. Sign in again." } };
-  if ((await deps.getRole(caller.id)) !== "admin") return { status: 403, body: { error: "Only admins can invite staff." } };
+  const staff = await deps.getStaff(caller.id);
+  if (staff?.role !== "admin") return { status: 403, body: { error: "Only admins can invite staff." } };
+  // Demo visitors could otherwise send email to any address through this project
+  if (staff.isDemo) return { status: 403, body: { error: "Invitations are turned off in the demo." } };
 
   const input = parseBody(body);
   if (typeof input === "string") return { status: 400, body: { error: input } };

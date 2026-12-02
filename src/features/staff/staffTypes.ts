@@ -5,6 +5,8 @@ export interface StaffMember {
   email: string;
   full_name: string;
   role: StaffRole;
+  /** A shared account for visitors of the public demo, with staff management turned off. */
+  is_demo: boolean;
   created_at: string;
 }
 

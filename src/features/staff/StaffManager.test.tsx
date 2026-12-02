@@ -16,10 +16,10 @@ const admin = staffMember("admin");
 const desk = staffMember("front_desk");
 let client = testQueryClient();
 
-function renderManager() {
+function renderManager(me = admin) {
   return render(
     <QueryClientProvider client={client}>
-      <StaffContext.Provider value={admin}>
+      <StaffContext.Provider value={me}>
         <StaffManager />
       </StaffContext.Provider>
     </QueryClientProvider>,
@@ -64,5 +64,13 @@ describe("StaffManager", () => {
     await waitFor(() =>
       expect(inviteStaff).toHaveBeenCalledWith({ email: "noor@example.com", fullName: "Noor Bos", role: "admin" }),
     );
+  });
+
+  it("is read-only for demo accounts", async () => {
+    renderManager(staffMember("admin", { is_demo: true }));
+    expect(((await screen.findByLabelText("Role of Fred Desk")) as HTMLSelectElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send invitation" })).toBeNull();
+    expect(screen.getByText(/turned off in the demo/)).toBeTruthy();
   });
 });

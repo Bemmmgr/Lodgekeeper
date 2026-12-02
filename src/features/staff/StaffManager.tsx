@@ -67,6 +67,8 @@ function InviteForm() {
 
 function StaffManager() {
   const me = useCurrentStaff();
+  // The database refuses these changes for demo accounts; the page says so up front
+  const readOnly = me?.is_demo === true;
   const { data: staff, isLoading, isError, refetch } = useStaffList();
   const { mutate: updateRole, isLoading: isUpdating } = useUpdateStaffRole();
   const { mutate: remove, isLoading: isRemoving } = useRemoveStaff();
@@ -99,13 +101,13 @@ function StaffManager() {
                   aria-label={`Role of ${name}`}
                   value={member.role}
                   options={ROLE_OPTIONS}
-                  disabled={isUpdating}
+                  disabled={isUpdating || readOnly}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                     updateRole({ id: member.id, role: e.target.value as StaffRole })
                   }
                 />
                 <div className={styles.action}>
-                  {!isMe && (
+                  {!isMe && !readOnly && (
                     <Modal>
                       <Modal.Open opens={`remove-${member.id}`}>
                         <Button size="small" variation="secondary" aria-label={`Remove ${name}`}>Remove</Button>
@@ -125,8 +127,17 @@ function StaffManager() {
 
       <section className={styles.invite} aria-labelledby="invite-heading">
         <Heading as="h2" id="invite-heading">Invite a staff member</Heading>
-        <p className={styles.lead}>They get an email with a link to set their password, then sign in with the role you pick.</p>
-        <InviteForm />
+        {readOnly ? (
+          <p className={styles.lead}>
+            Staff changes and invitations are turned off in the demo. In a real workspace, admins invite people by email
+            and choose their role here.
+          </p>
+        ) : (
+          <>
+            <p className={styles.lead}>They get an email with a link to set their password, then sign in with the role you pick.</p>
+            <InviteForm />
+          </>
+        )}
       </section>
     </>
   );
