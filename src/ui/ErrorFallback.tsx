@@ -1,7 +1,6 @@
 import type { FallbackProps } from "react-error-boundary";
 import styled from "styled-components";
 import Heading from "./Heading";
-import GlobalStyles from "../styles/GlobalStyles";
 import Button from "./Button";
 
 const StyledErrorFallback = styled.main`
@@ -37,18 +36,15 @@ const Box = styled.div`
 // Shown by the top-level error boundary
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
-    <>
-      <GlobalStyles />
-      <StyledErrorFallback>
-        <Box>
-          <Heading as="h1">Something went wrong..😇</Heading>
-          <p>{error instanceof Error ? error.message : String(error)}</p>
-          <Button size="large" onClick={resetErrorBoundary}>
-            Try Again
-          </Button>
-        </Box>
-      </StyledErrorFallback>
-    </>
+    <StyledErrorFallback>
+      <Box>
+        <Heading as="h1">Something went wrong..😇</Heading>
+        <p>{error instanceof Error ? error.message : String(error)}</p>
+        <Button size="large" onClick={resetErrorBoundary}>
+          Try Again
+        </Button>
+      </Box>
+    </StyledErrorFallback>
   );
 }
 
