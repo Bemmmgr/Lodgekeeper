@@ -176,6 +176,19 @@
   color: var(--text-secondary);
 }
 
+.more {
+  margin-top: var(--space-2);
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.more svg {
+  transition: transform 0.2s ease;
+}
+
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 /* Length of stay */
 .ringLayout {
   display: flex;
@@ -210,10 +223,8 @@
 
 .ringKey {
   flex: 1;
-  min-width: 200px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-6);
+  min-width: 180px;
+  max-width: 260px;
   list-style: none;
 }
 
