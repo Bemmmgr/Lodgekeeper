@@ -26,7 +26,6 @@ export interface CalendarDay {
   date: string;
   weekday: string;
   dayOfMonth: number;
-  monthLabel: string | null;
   isToday: boolean;
   isWeekend: boolean;
 }
@@ -53,7 +52,15 @@ export interface CalendarRow {
 }
 
 const weekdayFormat = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
-const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const monthYearFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+
+export interface CalendarMonth {
+  /** Full label ("Dec 2026"), shortened ("Dec") or empty when the span is too narrow. */
+  label: string;
+  column: number;
+  span: number;
+}
 
 /** Monday of the week containing a day. */
 export function mondayOf(day: number): number {
@@ -78,10 +85,25 @@ export function calendarDays(firstDay: number, today: Date = new Date(), count =
       date: dayToDateInput(day),
       weekday: weekdayFormat.format(date),
       dayOfMonth: date.getUTCDate(),
-      monthLabel: index === 0 || date.getUTCDate() === 1 ? monthFormat.format(date) : null,
       isToday: day === todayDay,
       isWeekend: weekday === 0 || weekday === 6,
     };
+  });
+}
+
+/** The months in the window, each spanning its columns, labelled to fit. */
+export function calendarMonths(days: CalendarDay[]): CalendarMonth[] {
+  const months: CalendarMonth[] = [];
+  days.forEach((d, column) => {
+    const date = new Date(d.day * DAY_MS);
+    const last = months[months.length - 1];
+    if (last && date.getUTCDate() !== 1) last.span += 1;
+    else months.push({ label: "", column, span: 1 });
+  });
+  return months.map((month) => {
+    const date = new Date(days[month.column].day * DAY_MS);
+    const label = month.span >= 3 ? monthYearFormat.format(date) : month.span === 2 ? monthFormat.format(date) : "";
+    return { ...month, label };
   });
 }
 

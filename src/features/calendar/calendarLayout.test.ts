@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDays, calendarRows, calendarStart, mondayOf, windowOccupancy, type CalendarBooking } from "./calendarLayout";
+import { calendarDays, calendarMonths, calendarRows, calendarStart, mondayOf, windowOccupancy, type CalendarBooking } from "./calendarLayout";
 import { dayNumber } from "../../utils/days";
 
 const TODAY = new Date("2026-12-02T10:00:00Z"); // Wednesday
@@ -23,7 +23,18 @@ describe("window", () => {
     expect(days.map((d) => d.weekday)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     expect(days.filter((d) => d.isToday).map((d) => d.date)).toEqual(["2026-12-02"]);
     expect(days.filter((d) => d.isWeekend).map((d) => d.dayOfMonth)).toEqual([5, 6]);
-    expect(days.filter((d) => d.monthLabel).map((d) => d.monthLabel)).toEqual(["Nov 2026", "Dec 2026"]);
+  });
+
+  it("spans each month over its columns and shortens labels that would not fit", () => {
+    expect(calendarMonths(calendarDays(monday, TODAY, 28))).toEqual([
+      { label: "", column: 0, span: 1 }, // Nov 30 only
+      { label: "Dec 2026", column: 1, span: 27 },
+    ]);
+    expect(calendarMonths(calendarDays(dayNumber("2026-12-29"), TODAY, 7))).toEqual([
+      { label: "Dec 2026", column: 0, span: 3 },
+      { label: "Jan 2027", column: 3, span: 4 },
+    ]);
+    expect(calendarMonths(calendarDays(dayNumber("2026-12-30"), TODAY, 4))[0].label).toBe("Dec");
   });
 });
 

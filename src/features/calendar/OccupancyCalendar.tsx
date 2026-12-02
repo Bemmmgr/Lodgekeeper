@@ -2,11 +2,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import styled, { css } from "styled-components";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import Button from "../../ui/Button";
-import ButtonIcon from "../../ui/ButtonIcon";
 import Spinner from "../../ui/Spinner";
 import { useCabins } from "../cabins/useCabins";
 import { useCalendar } from "./useCalendar";
-import { CALENDAR_DAYS, calendarDays, calendarRows, windowOccupancy, type CalendarBar } from "./calendarLayout";
+import { CALENDAR_DAYS, calendarDays, calendarMonths, calendarRows, windowOccupancy, type CalendarBar } from "./calendarLayout";
 import { dayNumber, dayToDateInput } from "../../utils/days";
 import { formatDay } from "../dashboard/dashboardMetrics";
 
@@ -22,6 +21,19 @@ const Toolbar = styled.div`
   align-items: center;
   gap: 1.2rem;
   flex-wrap: wrap;
+`;
+const NavGroup = styled.div`
+  display: flex;
+  gap: 0.4rem;
+  & button {
+    display: flex;
+    align-items: center;
+    min-height: 3.2rem;
+  }
+  & svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
 `;
 const RangeLabel = styled.p`
   font-weight: 500;
@@ -59,13 +71,29 @@ const Grid = styled.div`
   min-width: calc(12rem + ${CALENDAR_DAYS} * 3.6rem);
 `;
 const CornerCell = styled.div`
+  grid-row: 1 / span 2;
+  grid-column: 1;
   position: sticky;
   left: 0;
   z-index: 3;
   background: var(--color-grey-0);
   border-bottom: 1px solid var(--color-grey-100);
 `;
-const DayHeader = styled.div<{ $today: boolean; $weekend: boolean }>`
+const MonthCell = styled.div<{ $column: number; $span: number }>`
+  grid-row: 1;
+  grid-column: ${(p) => p.$column + 2} / span ${(p) => p.$span};
+  padding: 0.6rem 0.6rem 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--color-grey-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--color-grey-100);
+`;
+const DayHeader = styled.div<{ $column: number; $today: boolean; $weekend: boolean }>`
+  grid-row: 2;
+  grid-column: ${(p) => p.$column + 2};
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -79,11 +107,6 @@ const DayHeader = styled.div<{ $today: boolean; $weekend: boolean }>`
     & strong { color: var(--color-brand-600); }
     box-shadow: inset 0 -2px 0 var(--color-brand-600);
   `}
-`;
-const MonthLabel = styled.span`
-  font-size: 1.1rem;
-  height: 1.4rem;
-  white-space: nowrap;
 `;
 const CabinCell = styled.div`
   position: sticky;
@@ -123,10 +146,13 @@ const Bar = styled(Link)<{ $column: number; $span: number; $color: string; $open
   padding: 0 0.8rem;
   display: flex;
   align-items: center;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-width: 0;
   font-size: 1.3rem;
+  & span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   font-weight: 500;
   color: var(--color-${(p) => p.$color}-700);
   background: var(--color-${(p) => p.$color}-100);
@@ -172,9 +198,15 @@ function OccupancyCalendar() {
   return (
     <>
       <Toolbar>
-        <ButtonIcon aria-label="Previous week" onClick={() => goTo(firstDay - 7)}><HiChevronLeft /></ButtonIcon>
-        <Button size="small" variation="secondary" onClick={() => goTo(null)}>Today</Button>
-        <ButtonIcon aria-label="Next week" onClick={() => goTo(firstDay + 7)}><HiChevronRight /></ButtonIcon>
+        <NavGroup>
+          <Button size="small" variation="secondary" aria-label="Previous week" title="Previous week" onClick={() => goTo(firstDay - 7)}>
+            <HiChevronLeft />
+          </Button>
+          <Button size="small" variation="secondary" onClick={() => goTo(null)}>Today</Button>
+          <Button size="small" variation="secondary" aria-label="Next week" title="Next week" onClick={() => goTo(firstDay + 7)}>
+            <HiChevronRight />
+          </Button>
+        </NavGroup>
         <RangeLabel aria-live="polite">
           {formatDay(firstDay)} – {formatDay(lastDay)}{" "}
           <Muted>{share === null ? "" : `· ${Math.round(share * 100)}% booked${isFetching ? " · updating…" : ""}`}</Muted>
@@ -189,9 +221,11 @@ function OccupancyCalendar() {
       <Scroller>
         <Grid aria-label="Cabin occupancy calendar">
           <CornerCell />
-          {days.map((d) => (
-            <DayHeader key={d.day} $today={d.isToday} $weekend={d.isWeekend} aria-current={d.isToday ? "date" : undefined}>
-              <MonthLabel>{d.monthLabel ?? ""}</MonthLabel>
+          {calendarMonths(days).map((month) => (
+            <MonthCell key={month.column} $column={month.column} $span={month.span}>{month.label}</MonthCell>
+          ))}
+          {days.map((d, column) => (
+            <DayHeader key={d.day} $column={column} $today={d.isToday} $weekend={d.isWeekend} aria-current={d.isToday ? "date" : undefined}>
               <span>{d.weekday}</span>
               <strong>{d.dayOfMonth}</strong>
             </DayHeader>
@@ -227,7 +261,7 @@ function OccupancyCalendar() {
                     aria-label={barLabel(bar, name)}
                     title={barLabel(bar, name)}
                   >
-                    {bar.guestName}
+                    <span>{bar.guestName}</span>
                   </Bar>
                 ))}
               </Lane>,
