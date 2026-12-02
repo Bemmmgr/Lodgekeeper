@@ -1,19 +1,4 @@
-import styled from "styled-components";
-
-const StyledLogo = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.8rem;
-  color: var(--color-brand-600);
-`;
-
-const Wordmark = styled.span`
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-grey-700);
-`;
+import styles from "./Logo.module.css";
 
 // Inline SVG so the mark follows the active theme through CSS variables
 export function LogoMark({ size = 56 }: { size?: number }) {
@@ -39,10 +24,10 @@ export function LogoMark({ size = 56 }: { size?: number }) {
 
 function Logo() {
   return (
-    <StyledLogo>
-      <LogoMark />
-      <Wordmark>Lodgekeeper</Wordmark>
-    </StyledLogo>
+    <div className={styles.logo}>
+      <LogoMark size={32} />
+      <span className={styles.wordmark}>Lodgekeeper</span>
+    </div>
   );
 }
 

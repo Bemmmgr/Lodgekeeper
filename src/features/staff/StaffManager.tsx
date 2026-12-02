@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import styled from "styled-components";
 import Button from "../../ui/Button";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import Form from "../../ui/Form";
@@ -12,35 +11,10 @@ import Spinner from "../../ui/Spinner";
 import { useCurrentStaff } from "./staffContext";
 import { ROLE_LABEL, type StaffRole } from "./staffTypes";
 import { useInviteStaff, useRemoveStaff, useStaffList, useUpdateStaffRole } from "./useStaff";
+import styles from "./Staff.module.css";
 
 const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as StaffRole[]).map((role) => ({ value: role, label: ROLE_LABEL[role] }));
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const StaffTable = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--color-grey-0);
-  border: 1px solid var(--color-grey-100);
-  border-radius: var(--border-radius-md);
-  font-size: 1.4rem;
-  & th, & td {
-    text-align: left;
-    padding: 1.2rem 1.6rem;
-    border-bottom: 1px solid var(--color-grey-100);
-  }
-  & th {
-    font-weight: 600;
-    color: var(--color-grey-600);
-  }
-`;
-const Muted = styled.span`
-  color: var(--color-grey-500);
-`;
-const Errors = styled.ul`
-  list-style: none;
-  color: var(--color-red-700);
-  font-size: 1.4rem;
-`;
 
 function InviteForm() {
   const { mutate: invite, isLoading } = useInviteStaff();
@@ -83,7 +57,7 @@ function InviteForm() {
         <Select id="inviteRole" type="white" value={role} options={ROLE_OPTIONS} disabled={isLoading}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRole(e.target.value as StaffRole)} />
       </FormRow>
-      {errors.length > 0 && <Errors role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</Errors>}
+      {errors.length > 0 && <ul className={styles.errors} role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
       <FormRow>
         <Button type="submit" disabled={isLoading}>{isLoading ? "Sending…" : "Send invitation"}</Button>
       </FormRow>
@@ -107,7 +81,8 @@ function StaffManager() {
           <Button size="small" variation="secondary" onClick={() => void refetch()}>Retry</Button>
         </div>
       ) : (
-        <StaffTable>
+        <div className={styles.scroller}>
+        <table className={styles.table}>
           <thead>
             <tr><th>Name</th><th>Email</th><th>Role</th><th><span className="sr-only">Actions</span></th></tr>
           </thead>
@@ -117,7 +92,7 @@ function StaffManager() {
               const name = member.full_name || member.email;
               return (
                 <tr key={member.id}>
-                  <td>{name} {isMe && <Muted>(you)</Muted>}</td>
+                  <td>{name} {isMe && <span className={styles.muted}>(you)</span>}</td>
                   <td>{member.email}</td>
                   <td>
                     <Select
@@ -148,10 +123,11 @@ function StaffManager() {
               );
             })}
           </tbody>
-        </StaffTable>
+        </table>
+        </div>
       )}
 
-      <Heading as="h3">Invite a staff member</Heading>
+      <Heading as="h2" className={styles.invite}>Invite a staff member</Heading>
       <InviteForm />
     </>
   );

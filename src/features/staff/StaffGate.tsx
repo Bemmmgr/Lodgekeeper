@@ -1,21 +1,12 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import styled from "styled-components";
 import Button from "../../ui/Button";
 import Spinner from "../../ui/Spinner";
 import { useUser } from "../authentication/useUser";
 import { useLogout } from "../authentication/useLogout";
 import { getStaffMember } from "../../services/apiStaff";
 import { StaffContext } from "./staffContext";
-
-const Message = styled.div`
-  max-width: 48rem;
-  margin: 12rem auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-  align-items: flex-start;
-`;
+import styles from "../../ui/AuthLayout.module.css";
 
 /** Lets only users with a staff record into the app and shares their role. */
 function StaffGate({ children }: { children: ReactNode }) {
@@ -31,17 +22,17 @@ function StaffGate({ children }: { children: ReactNode }) {
   if (isLoading) return <Spinner />;
   if (isError)
     return (
-      <Message role="alert">
+      <div className={styles.message} role="alert">
         <p>Your staff access could not be checked.</p>
         <Button size="small" variation="secondary" onClick={() => void refetch()}>Retry</Button>
-      </Message>
+      </div>
     );
   if (!staff)
     return (
-      <Message role="alert">
+      <div className={styles.message} role="alert">
         <p>This account does not have staff access. Ask an admin to invite you.</p>
         <Button size="small" variation="secondary" disabled={isLoggingOut} onClick={() => logout()}>Log out</Button>
-      </Message>
+      </div>
     );
 
   return <StaffContext.Provider value={staff}>{children}</StaffContext.Provider>;
