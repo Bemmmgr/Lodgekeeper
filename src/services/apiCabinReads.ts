@@ -7,7 +7,7 @@ export async function getCabins(): Promise<Cabin[]> {
 
   if (error) throw new Error("Cabins could not be loaded");
 
-  // Passing through unknown enforces the runtime guard at the JS/TS boundary.
+  // Treating the response as unknown forces the runtime guard.
   const response: unknown = data;
   return parseCabins(response);
 }

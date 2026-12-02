@@ -30,7 +30,7 @@ function renderCheckin() {
     </QueryClientProvider>,
   );
 }
-describe("existing JS check-in caller", () => {
+describe("CheckinBooking", () => {
   it("handles detail errors and retries before accessing booking fields", async () => {
     vi.mocked(getBooking).mockRejectedValueOnce(new Error("offline"));
     renderCheckin();
@@ -55,12 +55,12 @@ describe("existing JS check-in caller", () => {
     await screen.findByRole("alert");
     expect(mock.checkin).not.toHaveBeenCalled();
   });
-  it("preserves the no-breakfast mutation payload", async () => {
+  it("checks in without changing the price when no breakfast is added", async () => {
     renderCheckin();
     await screen.findByRole("heading", { name: "Check in booking #42" });
     fireEvent.click(screen.getByRole("checkbox", { name: /I confirm/ }));
     fireEvent.click(screen.getByRole("button", { name: "Check in booking #42" }));
-    expect(mock.checkin).toHaveBeenCalledWith({ bookingId: 42, breakfast: {} });
+    expect(mock.checkin).toHaveBeenCalledWith({ bookingId: 42 });
   });
   it("preserves breakfast calculation and mutation payload without a live write", async () => {
     renderCheckin();

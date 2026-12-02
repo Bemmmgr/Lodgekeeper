@@ -6,7 +6,7 @@ import { parseBookingCount, parseBookingDetail, parseBookingList } from "./booki
 import { BookingReadError } from "./bookingReadError";
 
 export async function getBookings({ filter, sortBy, page }: BookingListQuery): Promise<BookingListResult> {
-  // Check public JS callers as well as URL-derived inputs. No dynamic query methods.
+  // Validate inputs from any caller, not only URL-derived ones. No dynamic query methods.
   if (!isBookingPage(page) ||
       !sortBy || !["startDate", "totalPrice"].includes(sortBy.field) ||
       !["asc", "desc"].includes(sortBy.direction) ||

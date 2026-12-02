@@ -17,7 +17,7 @@ describe("booking read models", () => {
     });
     expect(parseBookingDetail(row)).toEqual(row);
   });
-  it("preserves full related rows for existing JS consumers", () => {
+  it("preserves full related rows", () => {
     expect(parseBookingDetail(bookingDetail())).toEqual(bookingDetail());
   });
   it.each([null, undefined, -1, 1.5, "5", Infinity])("rejects invalid exact counts: %s", (count) => {

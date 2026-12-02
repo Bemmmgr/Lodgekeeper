@@ -38,7 +38,7 @@ export function isCabin(value: unknown): value is Cabin {
   );
 }
 
-// The shared Supabase client remains JS. Validate its response before caching it.
+// Supabase responses are untyped here (no generated database types), so validate before caching.
 // Reject unsafe bigint IDs rather than silently issuing actions for a rounded ID.
 export function parseCabins(value: unknown): Cabin[] {
   if (!Array.isArray(value) || !value.every(isCabin)) {

@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CabinTable from "./CabinTable";
 import CabinTableOperations from "./CabinTableOperations";
 import { cabin } from "../../test/cabinFixtures";
-import { getCabins } from "../../services/apiCabinReads";
-import { getCabins as legacyGetCabins } from "../../services/apiCabins";
 import type { Cabin } from "./cabinTypes";
 import { StaffContext } from "../staff/staffContext";
 import { staffMember } from "../../test/staffFixtures";
@@ -60,7 +58,6 @@ describe("Cabins API → query cache → table", () => {
     expect(displayedNames()).toEqual(["Alpha", "Beta"]);
     expect(db.from).toHaveBeenCalledWith("cabins");
     expect(db.select).toHaveBeenCalledWith("*");
-    expect(legacyGetCabins).toBe(getCabins);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "name-desc" } });
     expect(displayedNames()).toEqual(["Beta", "Alpha"]);
     fireEvent.click(screen.getByRole("button", { name: "With discount" }));
@@ -125,7 +122,7 @@ describe("Cabins API → query cache → table", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("retains the JS action menu and edit form without performing a write", async () => {
+  it("opens the action menu and edit form without performing a write", async () => {
     db.select.mockResolvedValue({ data: [cabin({ name: "Editable" })], error: null });
     renderTable();
     await screen.findByText("Editable");

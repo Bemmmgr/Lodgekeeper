@@ -36,3 +36,6 @@ lerna-debug.log*
 *.sw?
 # Local-only drafts of components kept for reference (not part of the app)
 src/**/*-v[0-9].jsx
+
+# Supabase CLI state
+supabase/.temp/

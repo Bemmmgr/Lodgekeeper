@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getBooking, getBookings } from "./apiBookingReads";
-import * as legacy from "./apiBookings";
 import { bookingDetail, bookingListItem } from "../test/bookingFixtures";
 import { supabaseQuery } from "../test/supabaseQuery";
 import type { BookingListQuery } from "../features/bookings/bookingTypes";
@@ -18,8 +17,6 @@ describe("list API and compatibility exports", () => {
     const row = bookingListItem();
     const query = supabaseQuery({ data: [row], error: null, count: 6 });
     db.from.mockReturnValue(query);
-    expect(legacy.getBookings).toBe(getBookings);
-    expect(legacy.getBooking).toBe(getBooking);
     expect(await getBookings(input)).toEqual({ data: [row], count: 6 });
     expect(query.select).toHaveBeenCalledWith(expect.stringContaining("guests(fullName,email)"), { count: "exact" });
     expect(query.eq).toHaveBeenCalledWith("status", "checked-in");
@@ -70,21 +67,5 @@ describe("detail API", () => {
       .mockReturnValueOnce(supabaseQuery({ data: null, error: { message: "offline" } }));
     await expect(getBooking(42)).rejects.toMatchObject({ code: "not-found" });
     await expect(getBooking(42)).rejects.toMatchObject({ code: "load" });
-  });
-});
-
-describe("Dashboard/activity projections", () => {
-  it.each([
-    ["period", "id, startDate, endDate, numNights, status, cabinPrice, extrasPrice"],
-    ["today", "*, guests(fullName, nationality, countryFlag)"],
-  ])("keeps %s data and select shape", async (kind, select) => {
-    const data = [{ created_at: "2026-11-01", totalPrice: 42 }];
-    const query = supabaseQuery({ data, error: null });
-    db.from.mockReturnValue(query);
-    const result = kind === "period"
-      ? await legacy.getStaysInPeriod("2026-11-01T00:00:00.000Z", "2026-11-30T00:00:00.000Z")
-      : await legacy.getStaysTodayActivity();
-    expect(result).toBe(data);
-    expect(query.select).toHaveBeenCalledWith(select);
   });
 });

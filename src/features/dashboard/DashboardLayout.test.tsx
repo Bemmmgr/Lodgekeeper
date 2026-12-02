@@ -38,7 +38,7 @@ function renderDashboard() {
   );
 }
 
-describe("existing JS Dashboard consumer", () => {
+describe("DashboardLayout", () => {
   it("uses the typed hook and original cache key to calculate occupancy", async () => {
     vi.mocked(getCabins).mockResolvedValue([cabin(), cabin({ id: 2 })]);
     renderDashboard();

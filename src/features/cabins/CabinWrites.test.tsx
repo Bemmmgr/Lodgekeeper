@@ -129,7 +129,7 @@ describe("Cabins actions and shared menu compatibility", () => {
     fireEvent.click(duplicate);
     expect(createCabin).not.toHaveBeenCalled();
   });
-  it("preserves delete IDs and cache invalidation through the JS confirmation shell", async () => {
+  it("preserves delete IDs and cache invalidation through the confirmation dialog", async () => {
     const invalidate = vi.spyOn(client, "invalidateQueries");
     showRow(record);
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));

@@ -21,7 +21,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 | Area | Tools |
 |---|---|
 | UI | React 18, styled-components, Recharts, React Icons |
-| Language | TypeScript (strict) for the cabin and booking modules; the rest is JavaScript and being migrated |
+| Language | TypeScript (strict) |
 | Routing | React Router 6 |
 | Server state | TanStack Query 4 |
 | Forms | React Hook Form |
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Engineering notes
 
-- **Incremental TypeScript migration.** JavaScript and TypeScript live side by side (`allowJs`). Migrated modules treat Supabase responses as `unknown` and validate them at runtime before they enter the query cache, so a missing field or an unexpected `null` fails loudly instead of rendering as `0` or `undefined`.
+- **Typed at the data boundary.** The app is strict TypeScript, migrated module by module from JavaScript. Supabase responses are treated as `unknown` and validated at runtime before they enter the query cache, so a missing field or an unexpected `null` fails loudly instead of rendering as `0` or `undefined`.
 - **The URL holds the booking query.** Filter, sort and page come from the URL and are validated against allow-lists. If a page goes out of range, for example after deletions, the app refetches the total and moves to the last valid page. Neighbouring pages are prefetched.
 - **Stale data is read-only.** When a background refresh fails, booking lists keep showing cached data with a warning but hide check-in, check-out and delete actions.
 - **Safer image writes.** Cabin images are uploaded before the database write. An uncertain failure is reported to the user instead of triggering a "compensating" delete that could remove an existing cabin.
@@ -79,7 +79,7 @@ flowchart LR
 
 ## Testing
 
-229 tests in 28 files, run with Vitest and React Testing Library.
+238 tests in 31 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
@@ -130,7 +130,6 @@ supabase/     roles, access policies, data constraints, the invite-staff functio
 
 ## Roadmap
 
-- TypeScript throughout
 - Redesigned interface
 - End-to-end tests, CI and a live demo
 
