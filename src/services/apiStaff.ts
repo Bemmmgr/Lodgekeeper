@@ -46,3 +46,35 @@ export async function removeStaff(id: string): Promise<void> {
   if (error) throw new Error(friendlyStaffError(error.message, "The staff member could not be removed"));
   if (!data?.length) throw new Error("Only admins can remove staff");
 }
+
+export interface InviteStaffInput {
+  email: string;
+  fullName: string;
+  role: StaffRole;
+}
+
+/**
+ * Asks the invite-staff Edge Function to email an invitation and create the
+ * staff record. The invitation link brings the new user to /set-password.
+ */
+export async function inviteStaff(input: InviteStaffInput): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("invite-staff", {
+    body: { ...input, redirectTo: `${window.location.origin}/set-password` },
+  });
+  if (error) {
+    // The function answers with { error: "..." } and an HTTP status
+    let message = "The invitation could not be sent";
+    const context: unknown = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try {
+        const payload: unknown = await context.json();
+        if (payload && typeof payload === "object" && typeof (payload as { error?: unknown }).error === "string")
+          message = (payload as { error: string }).error;
+      } catch {
+        // keep the generic message
+      }
+    }
+    throw new Error(message);
+  }
+  return typeof data?.id === "string" ? data.id : "";
+}

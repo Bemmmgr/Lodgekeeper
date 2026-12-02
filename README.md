@@ -12,6 +12,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 - **New bookings**: a three-step form (stay, guest, review) that checks availability, the stay rules from settings and cabin capacity, prices the stay, and finds an existing guest or adds a new one.
 - **Check-in / check-out**: optional breakfast priced from the app settings, payment confirmation before check-in.
 - **Dashboard**: revenue, occupancy, average daily rate (ADR) and revenue per available cabin-night (RevPAR) for the last 7, 30, 90 or 180 days; a revenue chart (daily, or weekly beyond 90 days); length of stay for arrivals; today's arrivals and departures.
+- **Staff**: admins invite staff by email, change roles and remove access; invited staff set their own password from the link.
 - **Settings and accounts**: business settings; profile, avatar and password updates.
 - **Dark mode**, following the system preference by default.
 
@@ -24,7 +25,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 | Routing | React Router 6 |
 | Server state | TanStack Query 4 |
 | Forms | React Hook Form |
-| Backend | Supabase: Postgres, Auth, Storage, row-level security |
+| Backend | Supabase: Postgres, Auth, Storage, row-level security, an Edge Function (Deno) |
 | Testing | Vitest, React Testing Library, jsdom |
 | Tooling | Vite, ESLint, TypeScript ESLint |
 
@@ -53,6 +54,7 @@ flowchart LR
 | `guests` | Name, email, nationality |
 | `bookings` | Cabin and guest, dates, nights, guests, prices, breakfast, payment and status |
 | `settings` | One row: stay length limits, guests per booking, breakfast price |
+| `staff` | One row per staff user: name, role, who invited them |
 
 ## Engineering notes
 
@@ -72,16 +74,18 @@ flowchart LR
 - The database keeps at least one admin, and signed-in users can only change a staff member's role and name.
 - Anonymous visitors cannot read or change anything, and public sign-up is disabled.
 - Images are served through public URLs; only admins can upload, replace or delete cabin images, and avatars can only be changed by the user who uploaded them.
+- Invitations go through the `invite-staff` Edge Function, because creating users needs the service-role key, which never reaches the browser. The function checks that the caller is an admin before reading the request, validates it, sends the invitation and adds the staff row.
 - Roles are defined in [`supabase/staff.sql`](supabase/staff.sql) and all policies in [`supabase/policies.sql`](supabase/policies.sql); data rules such as the no-overlap constraint are in [`supabase/constraints.sql`](supabase/constraints.sql).
 
 ## Testing
 
-208 tests in 23 files, run with Vitest and React Testing Library.
+229 tests in 28 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
 - Components and hooks: URL normalisation, pagination recovery, stale-cache behaviour, form submission and failure paths.
 - Calendar layout: week alignment, clipping stays to the window, checkout-day turnovers, URL navigation.
+- Staff and invitations: role gating in the interface, the invite function's authorisation and validation, the staff page and the set-password page.
 - Booking rules and the new-booking form: stay limits, capacity, overlaps (including checkout-day turnovers), pricing, and the database overlap error.
 - Dashboard metrics and demo data: period clipping, ADR and RevPAR, weekly aggregation; booking rules for generated data across several days and seeds.
 - Regression tests for fixed bugs, each confirmed to fail on the old code.
@@ -95,8 +99,9 @@ Requires Node.js 18 or later.
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project.
 3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run, in the Supabase SQL Editor and in this order: [`supabase/staff.sql`](supabase/staff.sql), [`supabase/policies.sql`](supabase/policies.sql) and [`supabase/constraints.sql`](supabase/constraints.sql). Disable public sign-up in the Auth settings, create your first user under Authentication → Users, and make it an admin with [`supabase/bootstrap-staff.sql`](supabase/bootstrap-staff.sql).
-4. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that admin to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
-5. Start the dev server: `npm run dev`
+4. Deploy the invite function: `supabase functions deploy invite-staff --project-ref <your-project-ref>`. Add `<your-site>/set-password` (for example `http://localhost:5173/set-password`) to the redirect URLs under Authentication → URL Configuration. Supabase's built-in email service only sends to members of your project team, so set up custom SMTP to invite anyone else.
+5. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that admin to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
+6. Start the dev server: `npm run dev`
 
 ## Scripts
 
@@ -113,25 +118,24 @@ Requires Node.js 18 or later.
 
 ```
 src/
-  features/   cabins, bookings, calendar, check-in-out, dashboard, settings, authentication
+  features/   cabins, bookings, calendar, check-in-out, dashboard, settings, staff, authentication
   services/   Supabase queries, response parsers and their tests
   ui/         shared components (Modal, Menus and Table use the compound-component pattern)
   pages/      route components
   seed/       demo data generator and its tests
   test/       fixtures and test helpers
 scripts/      seed script
-supabase/     access policies, data constraints, cabin photos for seeding
+supabase/     roles, access policies, data constraints, the invite-staff function, cabin photos for seeding
 ```
 
 ## Roadmap
 
-- Admin and front-desk roles, with staff invitations replacing sign-up
+- TypeScript throughout
 - Redesigned interface
 - End-to-end tests, CI and a live demo
 
 ## Known limitations
 
-- There is one role, and every signed-in user has full access. The in-app sign-up form relies on public sign-up, which is disabled; it will be replaced by invitations.
 - Revenue is booked value spread over the nights of a stay, not received payments.
 - Demo data is reset by running the seed script; there is no scheduled reset yet.
 - Tests use a mocked Supabase client; there are no end-to-end tests yet.

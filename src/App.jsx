@@ -11,6 +11,7 @@ import Users from "./pages/Users";
 import Settings from "./pages/Settings";
 import Account from "./pages/Account";
 import Login from "./pages/Login";
+import SetPassword from "./pages/SetPassword";
 import AppLayOut from "./ui/AppLayOut";
 import Booking from "./pages/Booking";
 import NewBooking from "./pages/NewBooking";
@@ -80,6 +81,7 @@ function App() {
             </Route>
 
             <Route path="login" element={<Login />} />
+            <Route path="set-password" element={<SetPassword />} />
             <Route path="*" element={<PageNotFound />} />
           </Routes>
         </BrowserRouter>

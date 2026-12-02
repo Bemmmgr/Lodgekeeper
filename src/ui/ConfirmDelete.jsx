@@ -20,6 +20,8 @@ const StyledConfirmDelete = styled.div`
   }
 `;
 
+// onCloseModal is injected by Modal.Window
+/** @param {{ resourceName: string; onConfirm: () => void; disabled?: boolean; onCloseModal?: () => void }} props */
 function ConfirmDelete({ resourceName, onConfirm, disabled, onCloseModal }) {
   return (
     <StyledConfirmDelete>

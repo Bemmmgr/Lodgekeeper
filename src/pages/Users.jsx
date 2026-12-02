@@ -1,13 +1,14 @@
 import Heading from "../ui/Heading";
-import SignupForm from "../features/authentication/SignupForm";
+import Row from "../ui/Row";
+import StaffManager from "../features/staff/StaffManager";
 
-function NewUsers() {
+function Users() {
   return (
-    <>
-      <Heading as="h1">Create a new user</Heading>
-      <SignupForm />
-    </>
+    <Row>
+      <Heading as="h1">Staff</Heading>
+      <StaffManager />
+    </Row>
   );
 }
 
-export default NewUsers;
+export default Users;
