@@ -137,7 +137,7 @@ function StaffManager() {
                         <Modal.Open opens={`remove-${member.id}`}>
                           <Button size="small" variation="secondary" aria-label={`Remove ${name}`}>Remove</Button>
                         </Modal.Open>
-                        <Modal.Window name={`remove-${member.id}`}>
+                        <Modal.Window name={`remove-${member.id}`} title="Remove staff member">
                           <ConfirmDelete resourceName={`staff member ${name}`} disabled={isRemoving}
                             onConfirm={() => remove(member.id)} />
                         </Modal.Window>

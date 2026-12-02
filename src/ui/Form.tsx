@@ -1,32 +1,11 @@
 import type { ComponentPropsWithoutRef } from "react";
-import styled, { css } from "styled-components";
+import { cx } from "../utils/cx";
+import styles from "./Form.module.css";
 
 type FormType = "regular" | "modal";
 
-const StyledForm = styled.form<{ $type: FormType }>`
-  ${(props) =>
-    props.$type === "regular" &&
-    css`
-      padding: 2.4rem 4rem;
-
-      /* Box */
-      background-color: var(--color-grey-0);
-      border: 1px solid var(--color-grey-100);
-      border-radius: var(--border-radius-md);
-    `}
-
-  ${(props) =>
-    props.$type === "modal" &&
-    css`
-      width: 80rem;
-    `}
-    
-  overflow: hidden;
-  font-size: 1.4rem;
-`;
-
-function Form({ type = "regular", ...props }: { type?: FormType } & ComponentPropsWithoutRef<"form">) {
-  return <StyledForm $type={type} {...props} />;
+function Form({ type = "regular", className, ...props }: { type?: FormType } & ComponentPropsWithoutRef<"form">) {
+  return <form className={cx(styles.form, type === "modal" && styles.modal, className)} {...props} />;
 }
 
 export default Form;

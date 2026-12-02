@@ -1,35 +1,15 @@
 import type { ReactNode } from "react";
-import styled from "styled-components";
-
-const StyledDataItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.6rem;
-  padding: 0.8rem 0;
-`;
-
-const Label = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  font-weight: 500;
-
-  & svg {
-    width: 2rem;
-    height: 2rem;
-    color: var(--color-brand-600);
-  }
-`;
+import styles from "./Primitives.module.css";
 
 function DataItem({ icon, label, children }: { icon: ReactNode; label: ReactNode; children: ReactNode }) {
   return (
-    <StyledDataItem>
-      <Label>
+    <div className={styles.dataItem}>
+      <span className={styles.dataLabel}>
         {icon}
         <span>{label}</span>
-      </Label>
+      </span>
       {children}
-    </StyledDataItem>
+    </div>
   );
 }
 

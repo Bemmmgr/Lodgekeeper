@@ -1,66 +1,10 @@
-import styled from "styled-components";
-import { HiXMark } from "react-icons/hi2";
-import { createPortal } from "react-dom";
 import { cloneElement, createContext, useContext, useState, type ReactElement, type ReactNode } from "react";
-import { useOutsideClick } from "../hooks/useOutsideClick";
+import { Dialog } from "radix-ui";
+import { HiXMark } from "react-icons/hi2";
+import styles from "./Modal.module.css";
 
-const StyledModal = styled.div`
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: var(--color-grey-0);
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: 3.2rem 4rem;
-  transition: all 0.5s;
-`;
-
-const Overlay = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background-color: var(--backdrop-color);
-  backdrop-filter: blur(4px);
-  z-index: 1000;
-  transition: all 0.5s;
-`;
-
-const Button = styled.button`
-  background: none;
-  border: none;
-  padding: 0.4rem;
-  border-radius: var(--border-radius-sm);
-  transform: translateX(0.8rem);
-  transition: all 0.2s;
-  position: absolute;
-  top: 1.2rem;
-  right: 1.9rem;
-
-  &:hover {
-    background-color: var(--color-grey-100);
-  }
-
-  & svg {
-    width: 2.4rem;
-    height: 2.4rem;
-    /* Sometimes we need both */
-    /* fill: var(--color-grey-500);
-    stroke: var(--color-grey-500); */
-    color: var(--color-grey-500);
-  }
-`;
-
-/* Why a React portal:
-The modal's DOM node is rendered outside the parent component's DOM tree
-(directly under document.body) while staying in the same React tree, so
-context and events still work. This avoids stacking-context and overflow
-problems from parent layouts.
-*/
-
-// Compound modal: Modal.Open opens the Modal.Window with the same name
+// Compound modal on Radix Dialog (focus trap, Escape, focus return, aria-modal).
+// Modal.Open opens the Modal.Window with the same name.
 interface ModalValue {
   openName: string;
   open: (name: string) => void;
@@ -77,10 +21,8 @@ function useModal() {
 
 function Modal({ children }: { children: ReactNode }) {
   const [openName, setOpenName] = useState("");
-
   const close = () => setOpenName("");
   const open = (name: string) => setOpenName(name);
-
   return <ModalContext.Provider value={{ openName, open, close }}>{children}</ModalContext.Provider>;
 }
 
@@ -90,24 +32,30 @@ function Open({ children, opens }: { children: ReactElement<{ onClick?: () => vo
   return cloneElement(children, { onClick: () => open(opens) });
 }
 
-/** Renders its child in a portal and passes it `onCloseModal`. */
-function Window({ children, name }: { children: ReactElement<{ onCloseModal?: () => void }>; name: string }) {
+interface WindowProps {
+  children: ReactElement<{ onCloseModal?: () => void }>;
+  name: string;
+  /** The dialog's heading, also its accessible name */
+  title: string;
+}
+
+/** Renders its child in a dialog and passes it `onCloseModal`. */
+function Window({ children, name, title }: WindowProps) {
   const { openName, close } = useModal();
-  const ref = useOutsideClick(close);
 
-  if (name !== openName) return null;
-
-  return createPortal(
-    <Overlay>
-      <StyledModal ref={ref}>
-        <Button onClick={close} aria-label="Close">
-          <HiXMark />
-        </Button>
-
-        <div>{cloneElement(children, { onCloseModal: close })}</div>
-      </StyledModal>
-    </Overlay>,
-    document.body,
+  return (
+    <Dialog.Root open={name === openName} onOpenChange={(isOpen) => !isOpen && close()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className={styles.overlay} />
+        <Dialog.Content className={styles.content} aria-describedby={undefined}>
+          <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+          <Dialog.Close className={styles.close} aria-label="Close">
+            <HiXMark aria-hidden="true" />
+          </Dialog.Close>
+          {cloneElement(children, { onCloseModal: close })}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

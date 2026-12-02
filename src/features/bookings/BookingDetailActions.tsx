@@ -39,7 +39,7 @@ function BookingDetailActions({ booking: { status, id: bookingId } }: { booking:
         <Modal.Open opens="delete">
           <Button variation="danger">Delete booking</Button>
         </Modal.Open>
-        <Modal.Window name="delete">
+        <Modal.Window name="delete" title="Delete booking">
           <ConfirmDelete
             resourceName="booking"
             disabled={isDeleting}

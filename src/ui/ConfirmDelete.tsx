@@ -1,24 +1,5 @@
-import styled from "styled-components";
 import Button from "./Button";
-import Heading from "./Heading";
-
-const StyledConfirmDelete = styled.div`
-  width: 40rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-
-  & p {
-    color: var(--color-grey-500);
-    margin-bottom: 1.2rem;
-  }
-
-  & div {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1.2rem;
-  }
-`;
+import styles from "./ConfirmDelete.module.css";
 
 interface ConfirmDeleteProps {
   resourceName: string;
@@ -28,29 +9,20 @@ interface ConfirmDeleteProps {
   onCloseModal?: () => void;
 }
 
+/** Body of a delete dialog; the dialog's title names what is deleted. */
 function ConfirmDelete({ resourceName, onConfirm, disabled, onCloseModal }: ConfirmDeleteProps) {
   return (
-    <StyledConfirmDelete>
-      <Heading as="h3">Delete {resourceName}</Heading>
-      <p>
-        Are you sure you want to delete this {resourceName} permanently? This
-        action cannot be undone.
-      </p>
-
-      <div>
-        <Button
-          variation="secondary"
-          disabled={disabled}
-          onClick={onCloseModal}
-        >
+    <div className={styles.confirm}>
+      <p className={styles.text}>This {resourceName} will be deleted permanently. This can't be undone.</p>
+      <div className={styles.actions}>
+        <Button variation="secondary" disabled={disabled} onClick={onCloseModal}>
           Cancel
         </Button>
-
         <Button variation="danger" disabled={disabled} onClick={onConfirm}>
           Delete
         </Button>
       </div>
-    </StyledConfirmDelete>
+    </div>
   );
 }
 

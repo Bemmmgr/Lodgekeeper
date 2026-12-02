@@ -53,7 +53,7 @@ function BookingRowActions({ booking: { id: bookingId, status }, readOnly = fals
         </Menus.List>
       </Menus.Menu>
 
-      {canDelete && <Modal.Window name="delete">
+      {canDelete && <Modal.Window name="delete" title="Delete booking">
         <ConfirmDelete
           resourceName="booking"
           disabled={isDeleting}

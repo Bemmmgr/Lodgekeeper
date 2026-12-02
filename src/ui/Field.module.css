@@ -1,0 +1,64 @@
+.field {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--neutral-fill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.field::placeholder {
+  color: var(--text-secondary);
+}
+
+.field:hover:not(:disabled) {
+  background: var(--neutral-fill-hover);
+}
+
+.field:focus,
+.field:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field:disabled {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--danger-text);
+}
+
+.textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 10px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.file {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.file::file-selector-button {
+  height: 36px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}

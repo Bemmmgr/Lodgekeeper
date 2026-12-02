@@ -39,11 +39,11 @@ function CabinRowActions({ cabin }: { cabin: Cabin }) {
             </Modal.Open>
           </Menus.List>
 
-          <Modal.Window name="edit">
+          <Modal.Window name="edit" title="Edit cabin">
             <CreateCabinForm cabinToEdit={cabin} />
           </Modal.Window>
 
-          <Modal.Window name="delete">
+          <Modal.Window name="delete" title="Delete cabin">
             <ConfirmDelete
               resourceName="cabin"
               disabled={isDeleting}

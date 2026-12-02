@@ -1,28 +1,11 @@
 import type { ComponentPropsWithoutRef } from "react";
-import styled, { css } from "styled-components";
+import { cx } from "../utils/cx";
+import styles from "./Primitives.module.css";
 
 type RowType = "horizontal" | "vertical";
 
-const StyledRow = styled.div<{ $type: RowType }>`
-  display: flex;
-
-  ${(props) =>
-    props.$type === "horizontal" &&
-    css`
-      justify-content: space-between;
-      align-items: center;
-    `}
-
-  ${(props) =>
-    props.$type === "vertical" &&
-    css`
-      flex-direction: column;
-      gap: 1.6rem;
-    `}
-`;
-
-function Row({ type = "vertical", ...props }: { type?: RowType } & ComponentPropsWithoutRef<"div">) {
-  return <StyledRow $type={type} {...props} />;
+function Row({ type = "vertical", className, ...props }: { type?: RowType } & ComponentPropsWithoutRef<"div">) {
+  return <div className={cx(styles.row, styles[type], className)} {...props} />;
 }
 
 export default Row;
