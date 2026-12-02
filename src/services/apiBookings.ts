@@ -10,6 +10,7 @@ export interface TodayActivity {
   id: number;
   status: "unconfirmed" | "checked-in";
   numNights: number | null;
+  cabinName: string | null;
   guest: { fullName: string | null; nationality: string | null; countryFlag: string | null } | null;
 }
 
@@ -39,10 +40,12 @@ function activity(value: unknown): TodayActivity {
   const status = row.status;
   if (status !== "unconfirmed" && status !== "checked-in") throw new InvalidResponseError("booking");
   const guest = row.guests === null ? null : record(row.guests, "guest");
+  const cabin = row.cabins == null ? null : record(row.cabins, "cabin");
   return {
     id: wholeNumber(row.id, "booking"),
     status,
     numNights: nullableNumber(row.numNights, "booking"),
+    cabinName: cabin === null ? null : nullableText(cabin.name, "cabin"),
     guest: guest && {
       fullName: nullableText(guest.fullName, "guest"),
       nationality: nullableText(guest.nationality, "guest"),
@@ -72,7 +75,7 @@ export async function getStaysTodayActivity(): Promise<TodayActivity[]> {
   const today = getToday();
   const { data, error } = await supabase
     .from("bookings")
-    .select("id, status, numNights, guests(fullName, nationality, countryFlag)")
+    .select("id, status, numNights, cabins(name), guests(fullName, nationality, countryFlag)")
     .or(`and(status.eq.unconfirmed,startDate.eq.${today}),and(status.eq.checked-in,endDate.eq.${today})`)
     .order("created_at");
 

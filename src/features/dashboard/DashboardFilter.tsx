@@ -12,6 +12,7 @@ function DashboardFilter() {
       filterField="last"
       options={options}
       defaultValue={String(DEFAULT_DASHBOARD_RANGE)}
+      label="Period"
     />
   );
 }

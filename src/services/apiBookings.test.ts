@@ -24,10 +24,10 @@ describe("dashboard stays", () => {
 
 describe("today's activity", () => {
   it("returns arrivals and departures with the guest", async () => {
-    const row = { id: 7, status: "unconfirmed", numNights: 2, guests: { fullName: "Ada", nationality: "Dutch", countryFlag: null } };
+    const row = { id: 7, status: "unconfirmed", numNights: 2, cabins: { name: "004" }, guests: { fullName: "Ada", nationality: "Dutch", countryFlag: null } };
     db.from.mockReturnValue(supabaseQuery({ data: [row], error: null }));
     expect(await getStaysTodayActivity()).toEqual([
-      { id: 7, status: "unconfirmed", numNights: 2, guest: { fullName: "Ada", nationality: "Dutch", countryFlag: null } },
+      { id: 7, status: "unconfirmed", numNights: 2, cabinName: "004", guest: { fullName: "Ada", nationality: "Dutch", countryFlag: null } },
     ]);
   });
 

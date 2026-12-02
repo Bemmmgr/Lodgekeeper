@@ -1,45 +1,27 @@
 import { formatCurrency } from "../../utils/helpers";
 import type { StayMetrics } from "./dashboardMetrics";
-import Stat from "./Stat";
-import {
-  HiOutlineBanknotes,
-  HiOutlineCalendarDays,
-  HiOutlineChartBar,
-  HiOutlineHomeModern,
-} from "react-icons/hi2";
+import styles from "./Dashboard.module.css";
 
-const percent = (value: number | null) =>
-  value === null ? "—" : `${Math.round(value * 100)}%`;
-const money = (value: number | null) => (value === null ? "—" : formatCurrency(value));
+const percent = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
+const money = (value: number | null) => (value === null ? "—" : formatCurrency(Math.round(value)).replace(/\.00$/, ""));
 
-function Stats({ metrics }: { metrics: StayMetrics }) {
+function Stats({ metrics, arrivals }: { metrics: StayMetrics; arrivals: number }) {
+  const items = [
+    { label: "Occupancy", value: percent(metrics.occupancy) },
+    { label: "Avg. daily rate", value: money(metrics.adr) },
+    { label: "RevPAR", value: money(metrics.revpar) },
+    { label: "Arrivals", value: String(arrivals) },
+  ];
+
   return (
-    <>
-      <Stat
-        title="Revenue"
-        color="green"
-        icon={<HiOutlineBanknotes />}
-        value={money(metrics.totalRevenue)}
-      />
-      <Stat
-        title="Occupancy"
-        color="yellow"
-        icon={<HiOutlineChartBar />}
-        value={percent(metrics.occupancy)}
-      />
-      <Stat
-        title="Avg. daily rate"
-        color="blue"
-        icon={<HiOutlineCalendarDays />}
-        value={money(metrics.adr)}
-      />
-      <Stat
-        title="RevPAR"
-        color="indigo"
-        icon={<HiOutlineHomeModern />}
-        value={money(metrics.revpar)}
-      />
-    </>
+    <dl className={styles.stats}>
+      {items.map(({ label, value }) => (
+        <div className={styles.stat} key={label}>
+          <dd className={styles.statValue}>{value}</dd>
+          <dt className={styles.statLabel}>{label}</dt>
+        </div>
+      ))}
+    </dl>
   );
 }
 

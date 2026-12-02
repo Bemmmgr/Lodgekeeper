@@ -47,6 +47,12 @@
   --on-accent: #ffffff;
   --accent-soft: #e7efe4;
 
+  --neutral-fill: #f1f3f0;
+  --neutral-fill-hover: #e7eae5;
+  --danger-fill: #b42318;
+  --on-danger: #ffffff;
+  --danger-text: #b42318;
+
   /* Booking status */
   --status-unconfirmed-bg: #f4e6d3;
   --status-unconfirmed-fg: #7a4e26;
@@ -54,6 +60,16 @@
   --status-checked-in-fg: #2f5d46;
   --status-checked-out-bg: #ecedeb;
   --status-checked-out-fg: #5c615c;
+
+  /* Ordered data, light to dark (length of stay) */
+  --seq-1: #d8e6da;
+  --seq-2: #b9d2bf;
+  --seq-3: #97bba1;
+  --seq-4: #76a283;
+  --seq-5: #578a67;
+  --seq-6: #3f7152;
+  --seq-7: #2c5a3f;
+  --seq-8: #1d432e;
 }
 
 :root.dark-mode {
@@ -69,6 +85,21 @@
   --accent-fill: #8fc2a3;
   --on-accent: #0f1e16;
   --accent-soft: #223128;
+
+  --neutral-fill: #232623;
+  --neutral-fill-hover: #2c302c;
+  --danger-fill: #f04438;
+  --on-danger: #1f0a08;
+  --danger-text: #fda29b;
+
+  --seq-1: #263a2d;
+  --seq-2: #33503d;
+  --seq-3: #43674f;
+  --seq-4: #577f63;
+  --seq-5: #6f9a7a;
+  --seq-6: #8db494;
+  --seq-7: #accdb2;
+  --seq-8: #cde5d1;
 
   --status-unconfirmed-bg: #3a2e22;
   --status-unconfirmed-fg: #e2b892;

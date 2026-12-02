@@ -16,8 +16,8 @@ const fullWeekStay = {
 vi.mock("./useDashboardStays", () => ({
   useDashboardStays: () => ({ isLoading: false, isError: false, stays: [fullWeekStay], period }),
 }));
-vi.mock("./SalesChart", () => ({ default: () => null }));
-vi.mock("./DurationChart", () => ({ default: () => null }));
+vi.mock("./RevenueChart", () => ({ default: () => null }));
+vi.mock("./StayLengthChart", () => ({ default: () => null }));
 vi.mock("../check-in-out/TodayActivity", () => ({ default: () => null }));
 
 let client: QueryClient;
