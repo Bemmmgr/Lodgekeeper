@@ -23,7 +23,10 @@ export const getToday = function (options = {}) {
   return today.toISOString();
 };
 
-export const formatCurrency = (value) =>
-  new Intl.NumberFormat("en", { style: "currency", currency: "USD" }).format(
-    value,
-  );
+// Prices are in euros, formatted for an English-language interface
+const currencyFormat = new Intl.NumberFormat("en-IE", {
+  style: "currency",
+  currency: "EUR",
+});
+
+export const formatCurrency = (value) => currencyFormat.format(value);

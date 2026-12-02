@@ -191,7 +191,7 @@ describe("booking detail integration", () => {
     expect(screen.getByText("custom state")).toBeTruthy();
     expect(screen.getByText("Payment status unknown")).toBeTruthy();
     expect(screen.getByText(/^Guest unavailable/)).toBeTruthy();
-    expect(screen.queryByText("$0.00")).toBeNull();
+    expect(screen.queryByText("€0.00")).toBeNull();
   });
 
   it.each([

@@ -34,6 +34,6 @@ describe("nullable booking display", () => {
   });
   it("does not turn unknown money into zero", () => {
     expect(bookingAmount(null)).toBe("Unavailable");
-    expect(bookingAmount(0)).toBe("$0.00");
+    expect(bookingAmount(0)).toBe("€0.00");
   });
 });

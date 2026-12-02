@@ -58,7 +58,7 @@ function UpdateSettingsForm() {
         />
       </FormRow>
 
-      <FormRow label="Breakfast price">
+      <FormRow label="Breakfast price (€ per guest per night)">
         <Input
           type="number"
           id="breakfast-price"
