@@ -13,6 +13,7 @@ import Account from "./pages/Account";
 import Login from "./pages/Login";
 import AppLayOut from "./ui/AppLayOut";
 import Booking from "./pages/Booking";
+import NewBooking from "./pages/NewBooking";
 import Checkin from "./pages/Checkin";
 import PageNotFound from "./pages/PageNotFound";
 import ProtectedRoute from "./ui/ProtectedRoute";
@@ -49,6 +50,7 @@ function App() {
 
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="bookings" element={<Bookings />} />
+              <Route path="bookings/new" element={<NewBooking />} />
               <Route path="bookings/:bookingId" element={<Booking />} />
               <Route path="checkin/:bookingId" element={<Checkin />} />
               <Route path="cabins" element={<Cabins />} />

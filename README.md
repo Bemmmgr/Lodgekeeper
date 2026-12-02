@@ -8,6 +8,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 
 - **Cabins**: create, edit, duplicate and delete cabins with image upload; filter by discount and sort.
 - **Bookings**: filter by status, sort by date or amount, server-side pagination; booking detail view.
+- **New bookings**: a three-step form (stay, guest, review) that checks availability, the stay rules from settings and cabin capacity, prices the stay, and finds an existing guest or adds a new one.
 - **Check-in / check-out**: optional breakfast priced from the app settings, payment confirmation before check-in.
 - **Dashboard**: revenue, occupancy, average daily rate (ADR) and revenue per available cabin-night (RevPAR) for the last 7, 30, 90 or 180 days; a revenue chart (daily, or weekly beyond 90 days); length of stay for arrivals; today's arrivals and departures.
 - **Settings and accounts**: business settings; profile, avatar and password updates.
@@ -60,6 +61,7 @@ flowchart LR
 - **Safer image writes.** Cabin images are uploaded before the database write. An uncertain failure is reported to the user instead of triggering a "compensating" delete that could remove an existing cabin.
 - **Separate read, form and write models** for cabins, with a discriminated union for "existing image URL" versus "new file to upload".
 - **Period-correct metrics.** Occupancy and revenue count only the nights of each stay that fall inside the selected period, and only stays that took place, so a stay crossing the period boundary is split rather than counted whole.
+- **No double bookings.** The form checks availability as dates change, and a Postgres exclusion constraint rejects overlapping stays in the same cabin even if two bookings are saved at the same moment; the app reports that case as "booked in the meantime".
 - **Reproducible demo data.** A seeded generator builds six months of history and three months of bookings around today. It enforces the same rules as the app (no overlapping stays, stay length, capacity, pricing) and is checked by tests.
 
 ## Access control
@@ -67,15 +69,16 @@ flowchart LR
 - Every signed-in user is a staff member; anonymous visitors cannot read or change anything. Public sign-up is disabled, so accounts are created by an admin.
 - Row-level security on all four tables allows access to signed-in users only.
 - Images are served through public URLs, but only signed-in users can upload, replace or delete them, and avatars can only be changed by the user who uploaded them.
-- All policies are versioned in [`supabase/policies.sql`](supabase/policies.sql).
+- All policies are versioned in [`supabase/policies.sql`](supabase/policies.sql); data rules such as the no-overlap constraint are in [`supabase/constraints.sql`](supabase/constraints.sql).
 
 ## Testing
 
-177 tests in 17 files, run with Vitest and React Testing Library.
+197 tests in 20 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
 - Components and hooks: URL normalisation, pagination recovery, stale-cache behaviour, form submission and failure paths.
+- Booking rules and the new-booking form: stay limits, capacity, overlaps (including checkout-day turnovers), pricing, and the database overlap error.
 - Dashboard metrics and demo data: period clipping, ADR and RevPAR, weekly aggregation; booking rules for generated data across several days and seeds.
 - Regression tests for fixed bugs, each confirmed to fail on the old code.
 
@@ -87,7 +90,7 @@ Requires Node.js 18 or later.
 
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project.
-3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run [`supabase/policies.sql`](supabase/policies.sql) in the Supabase SQL Editor. Disable public sign-up in the Auth settings and create a staff user under Authentication → Users.
+3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run [`supabase/policies.sql`](supabase/policies.sql) and [`supabase/constraints.sql`](supabase/constraints.sql) in the Supabase SQL Editor. Disable public sign-up in the Auth settings and create a staff user under Authentication → Users.
 4. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that staff user to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
 5. Start the dev server: `npm run dev`
 
@@ -113,12 +116,11 @@ src/
   seed/       demo data generator and its tests
   test/       fixtures and test helpers
 scripts/      seed script
-supabase/     access policies, cabin photos for seeding
+supabase/     access policies, data constraints, cabin photos for seeding
 ```
 
 ## Roadmap
 
-- Staff-created bookings with date-conflict checks and the stay rules from settings
 - Cabin occupancy calendar
 - Admin and front-desk roles, with staff invitations replacing sign-up
 - Redesigned interface
