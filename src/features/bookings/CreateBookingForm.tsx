@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import styled from "styled-components";
 import Button from "../../ui/Button";
 import Checkbox from "../../ui/Checkbox";
 import Form from "../../ui/Form";
@@ -27,6 +26,7 @@ import { BookingWriteError, getBookedRanges, searchGuests, type GuestOption } fr
 import { COUNTRIES, findCountry } from "../../utils/countries";
 import { dayNumber, dayToDateInput, dayToTimestamp } from "../../utils/days";
 import { formatCurrency } from "../../utils/helpers";
+import styles from "./NewBooking.module.css";
 
 type Step = "stay" | "guest" | "review";
 const STEPS: Step[] = ["stay", "guest", "review"];
@@ -40,36 +40,6 @@ interface NewGuestDraft {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const StepLabel = styled.p`
-  font-size: 1.4rem;
-  color: var(--color-grey-500);
-`;
-const Issues = styled.ul`
-  color: var(--color-red-700);
-  font-size: 1.4rem;
-  list-style: none;
-  padding: 1.2rem 0;
-`;
-const Summary = styled.dl`
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.8rem 2.4rem;
-  padding: 1.2rem 0;
-  & dt { color: var(--color-grey-500); }
-`;
-const GuestList = styled.ul`
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-`;
-const Actions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 1.2rem;
-  padding-top: 1.2rem;
-`;
 
 function useDebounced<T>(value: T, delay = 250): T {
   const [debounced, setDebounced] = useState(value);
@@ -200,9 +170,9 @@ function CreateBookingForm() {
 
   return (
     <Form onSubmit={next} aria-label="New booking">
-      <StepLabel>
+      <p className={styles.stepLabel}>
         Step {stepIndex + 1} of {STEPS.length}: {STEP_TITLES[step]}
-      </StepLabel>
+      </p>
 
       {step === "stay" && (
         <>
@@ -237,19 +207,19 @@ function CreateBookingForm() {
           </FormRow>
 
           <div aria-live="polite">
-            {overlapFromServer && <Issues><li>{saveError.message}. Choose other dates.</li></Issues>}
+            {overlapFromServer && <ul className={styles.issues}><li>{saveError.message}. Choose other dates.</li></ul>}
             {stayCheck.issues.length > 0 && (
-              <Issues>
+              <ul className={styles.issues}>
                 {stayCheck.issues.map((issue) => (
                   <li key={issue}>{stayIssueMessage(issue, rules, stayCheck.maxGuests)}</li>
                 ))}
-              </Issues>
+              </ul>
             )}
-            {availabilityFailed && <Issues><li>Availability could not be checked. Try again.</li></Issues>}
+            {availabilityFailed && <ul className={styles.issues}><li>Availability could not be checked. Try again.</li></ul>}
             {stayReady && (
-              <StepLabel>
+              <p className={styles.stepLabel}>
                 Available · {stayCheck.nights} nights · {formatCurrency(price!.cabinPrice)}
-              </StepLabel>
+              </p>
             )}
           </div>
         </>
@@ -257,7 +227,7 @@ function CreateBookingForm() {
 
       {step === "guest" && (
         <>
-          <Actions style={{ justifyContent: "flex-start", paddingTop: 0 }}>
+          <div className={styles.actions} style={{ justifyContent: "flex-start", paddingTop: 0 }}>
             <Button type="button" size="small" variation={guestMode === "existing" ? "primary" : "secondary"}
               onClick={() => { setGuestMode("existing"); setShowGuestIssues(false); }}>
               Existing guest
@@ -266,7 +236,7 @@ function CreateBookingForm() {
               onClick={() => { setGuestMode("new"); setShowGuestIssues(false); }}>
               New guest
             </Button>
-          </Actions>
+          </div>
 
           {guestMode === "existing" ? (
             <>
@@ -274,8 +244,8 @@ function CreateBookingForm() {
                 <Input id="guestSearch" type="search" value={search} autoComplete="off"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)} />
               </FormRow>
-              {selectedGuest && <StepLabel>Selected: {selectedGuest.fullName} · {selectedGuest.email}</StepLabel>}
-              <GuestList aria-label="Matching guests">
+              {selectedGuest && <p className={styles.stepLabel}>Selected: {selectedGuest.fullName} · {selectedGuest.email}</p>}
+              <ul className={styles.guestList} aria-label="Matching guests">
                 {(guests.data ?? []).map((guest) => (
                   <li key={guest.id}>
                     <Button type="button" size="small" variation="secondary"
@@ -285,8 +255,8 @@ function CreateBookingForm() {
                     </Button>
                   </li>
                 ))}
-              </GuestList>
-              {guests.isSuccess && term.length >= 2 && guests.data.length === 0 && <StepLabel>No matching guests.</StepLabel>}
+              </ul>
+              {guests.isSuccess && term.length >= 2 && guests.data.length === 0 && <p className={styles.stepLabel}>No matching guests.</p>}
             </>
           ) : (
             <>
@@ -310,7 +280,7 @@ function CreateBookingForm() {
             </>
           )}
           {showGuestIssues && currentGuestIssues.length > 0 && (
-            <Issues role="alert">{currentGuestIssues.map((issue) => <li key={issue}>{issue}</li>)}</Issues>
+            <ul className={styles.issues} role="alert">{currentGuestIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
           )}
         </>
       )}
@@ -318,7 +288,7 @@ function CreateBookingForm() {
       {step === "review" && cabin && price && (
         <>
           <Heading as="h3">Review</Heading>
-          <Summary>
+          <dl className={styles.summary}>
             <dt>Cabin</dt><dd>{cabin.name}</dd>
             <dt>Dates</dt><dd>{stay.startDate} to {stay.endDate} ({stayCheck.nights} nights)</dd>
             <dt>Guests</dt><dd>{stay.numGuests}</dd>
@@ -327,7 +297,7 @@ function CreateBookingForm() {
             <dt>Accommodation</dt><dd>{formatCurrency(price.cabinPrice)}</dd>
             <dt>Breakfast</dt><dd>{formatCurrency(price.extrasPrice)}</dd>
             <dt>Total</dt><dd><strong>{formatCurrency(price.totalPrice)}</strong></dd>
-          </Summary>
+          </dl>
           <Checkbox id="breakfast" checked={hasBreakfast} onChange={() => setHasBreakfast((v) => !v)}>
             Add breakfast ({formatCurrency(rules.breakfastPrice)} per guest per night)
           </Checkbox>
@@ -338,11 +308,11 @@ function CreateBookingForm() {
             <Textarea id="observations" value={observations}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setObservations(e.target.value)} />
           </FormRow>
-          {saveError && !overlapFromServer && <Issues role="alert"><li>{saveError.message}</li></Issues>}
+          {saveError && !overlapFromServer && <ul className={styles.issues} role="alert"><li>{saveError.message}</li></ul>}
         </>
       )}
 
-      <Actions>
+      <div className={styles.actions}>
         {step === "stay" ? (
           <Button type="button" variation="secondary" onClick={() => navigate("/bookings")}>Cancel</Button>
         ) : (
@@ -358,7 +328,7 @@ function CreateBookingForm() {
         ) : (
           <Button type="submit" disabled={step === "stay" && !stayReady}>Next</Button>
         )}
-      </Actions>
+      </div>
     </Form>
   );
 }
