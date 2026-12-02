@@ -1,13 +1,17 @@
-import Row from "../ui/Row";
 import Heading from "../ui/Heading";
+import NarrowPage from "../ui/NarrowPage";
 import UpdateSettingsForm from "../features/settings/UpdateSettingsForm";
+import styles from "../features/settings/Settings.module.css";
 
 function Settings() {
   return (
-    <Row>
-      <Heading as="h1">Settings</Heading>
+    <NarrowPage>
+      <div>
+        <Heading as="h1">Settings</Heading>
+        <p className={styles.lead}>Rules for new bookings. Each change saves when you leave the field.</p>
+      </div>
       <UpdateSettingsForm />
-    </Row>
+    </NarrowPage>
   );
 }
 

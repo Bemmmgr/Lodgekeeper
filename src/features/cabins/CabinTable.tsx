@@ -40,7 +40,7 @@ function CabinTable() {
         <Empty resourceName="cabins" />
       ) : (
         <Menus>
-          <Table columns="72px minmax(0, 2fr) 120px 120px 36px">
+          <Table columns="72px minmax(0, 1fr) 136px 104px 36px">
             <Table.Header>
               <div role="columnheader">
                 <span className="sr-only">Photo</span>

@@ -1,13 +1,13 @@
 import Heading from "../ui/Heading";
-import Row from "../ui/Row";
+import NarrowPage from "../ui/NarrowPage";
 import StaffManager from "../features/staff/StaffManager";
 
 function Users() {
   return (
-    <Row>
+    <NarrowPage>
       <Heading as="h1">Staff</Heading>
       <StaffManager />
-    </Row>
+    </NarrowPage>
   );
 }
 

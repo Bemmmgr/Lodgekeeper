@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import Button from "../../ui/Button";
 import ConfirmDelete from "../../ui/ConfirmDelete";
-import Form from "../../ui/Form";
-import FormRow from "../../ui/FormRow";
+import FormRowVertical from "../../ui/FormRowVertical";
 import Heading from "../../ui/Heading";
 import Input from "../../ui/Input";
 import Modal from "../../ui/Modal";
@@ -44,24 +43,24 @@ function InviteForm() {
   }
 
   return (
-    <Form onSubmit={submit} aria-label="Invite staff">
-      <FormRow label="Name">
-        <Input id="inviteName" value={fullName} disabled={isLoading}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)} />
-      </FormRow>
-      <FormRow label="Email">
-        <Input id="inviteEmail" type="email" value={email} disabled={isLoading}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} />
-      </FormRow>
-      <FormRow label="Role">
-        <Select id="inviteRole" type="white" value={role} options={ROLE_OPTIONS} disabled={isLoading}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRole(e.target.value as StaffRole)} />
-      </FormRow>
-      {errors.length > 0 && <ul className={styles.errors} role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-      <FormRow>
+    <form className={styles.inviteForm} onSubmit={submit} aria-label="Invite staff" noValidate>
+      <div className={styles.inviteFields}>
+        <FormRowVertical label="Name">
+          <Input id="inviteName" value={fullName} disabled={isLoading} autoComplete="off"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)} />
+        </FormRowVertical>
+        <FormRowVertical label="Email">
+          <Input id="inviteEmail" type="email" value={email} disabled={isLoading} autoComplete="off"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} />
+        </FormRowVertical>
+        <FormRowVertical label="Role">
+          <Select id="inviteRole" value={role} options={ROLE_OPTIONS} disabled={isLoading}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRole(e.target.value as StaffRole)} />
+        </FormRowVertical>
         <Button type="submit" disabled={isLoading}>{isLoading ? "Sending…" : "Send invitation"}</Button>
-      </FormRow>
-    </Form>
+      </div>
+      {errors.length > 0 && <ul className={styles.errors} role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+    </form>
   );
 }
 
@@ -127,8 +126,11 @@ function StaffManager() {
         </div>
       )}
 
-      <Heading as="h2" className={styles.invite}>Invite a staff member</Heading>
-      <InviteForm />
+      <section className={styles.invite} aria-labelledby="invite-heading">
+        <Heading as="h2" id="invite-heading">Invite a staff member</Heading>
+        <p className={styles.lead}>They get an email with a link to set their password, then sign in with the role you pick.</p>
+        <InviteForm />
+      </section>
     </>
   );
 }

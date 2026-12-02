@@ -269,7 +269,7 @@ function CreateBookingForm() {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDraft({ ...draft, email: e.target.value })} />
               </FormRow>
               <FormRow label="Nationality">
-                <Select id="nationality" type="white" value={draft.nationality}
+                <Select id="nationality" value={draft.nationality}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setDraft({ ...draft, nationality: e.target.value })}
                   options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))} />
               </FormRow>

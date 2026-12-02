@@ -1,7 +1,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
   max-width: 760px;
   font-size: var(--text-md);
 }
@@ -10,9 +10,16 @@
   width: min(640px, 100%);
 }
 
+/* Settings: short numeric fields, more air between rows */
+.settings {
+  gap: var(--space-8);
+  --label-width: 260px;
+  --field-width: 160px;
+}
+
 .row {
   display: grid;
-  grid-template-columns: 200px minmax(0, 380px);
+  grid-template-columns: var(--label-width, 200px) minmax(0, var(--field-width, 380px));
   column-gap: var(--space-6);
   row-gap: 6px;
   align-items: center;
@@ -20,6 +27,17 @@
 
 .label {
   font-weight: 500;
+}
+
+.labelGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 
 .error {

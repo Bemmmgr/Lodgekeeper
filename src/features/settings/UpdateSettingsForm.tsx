@@ -7,11 +7,11 @@ import type { SettingField } from "../../services/apiSettings";
 import { useSettings } from "./useSettings";
 import { useUpdateSetting } from "./useUpdateSetting";
 
-const FIELDS: { field: SettingField; id: string; label: string; min: number; whole: boolean }[] = [
-  { field: "minBookingLength", id: "min-nights", label: "Minimum nights/booking", min: 1, whole: true },
-  { field: "maxBookingLength", id: "max-nights", label: "Maximum nights/booking", min: 1, whole: true },
-  { field: "maxGuestsPerBooking", id: "max-guests", label: "Maximum guests/booking", min: 1, whole: true },
-  { field: "breakfastPrice", id: "breakfast-price", label: "Breakfast price (€ per guest per night)", min: 0, whole: false },
+const FIELDS: { field: SettingField; id: string; label: string; hint: string; min: number; whole: boolean }[] = [
+  { field: "minBookingLength", id: "min-nights", label: "Minimum stay", hint: "Nights per booking", min: 1, whole: true },
+  { field: "maxBookingLength", id: "max-nights", label: "Maximum stay", hint: "Nights per booking", min: 1, whole: true },
+  { field: "maxGuestsPerBooking", id: "max-guests", label: "Maximum guests", hint: "Per booking, up to the cabin's capacity", min: 1, whole: true },
+  { field: "breakfastPrice", id: "breakfast-price", label: "Breakfast price", hint: "€ per guest per night", min: 0, whole: false },
 ];
 
 function UpdateSettingsForm() {
@@ -30,9 +30,9 @@ function UpdateSettingsForm() {
   }
 
   return (
-    <Form>
+    <Form type="settings">
       {FIELDS.map((entry) => (
-        <FormRow label={entry.label} key={entry.field}>
+        <FormRow label={entry.label} hint={entry.hint} key={entry.field}>
           <Input
             type="number"
             id={entry.id}
