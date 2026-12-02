@@ -5,6 +5,7 @@ import App from "./App";
 
 vi.mock("./services/apiAuth", () => ({
   getCurrentUser: async () => ({
+    id: "admin-id",
     role: "authenticated",
     user_metadata: { fullName: "Ada Staff", avatar: "" },
   }),
@@ -21,6 +22,9 @@ vi.mock("react-hot-toast", async (importOriginal) => {
     },
   };
 });
+vi.mock("./services/apiStaff", () => ({
+  getStaffMember: async () => ({ id: "admin-id", email: "admin@example.com", full_name: "Ada Admin", role: "admin", created_at: "" }),
+}));
 vi.mock("./pages/Dashboard", () => ({ default: () => <p>dashboard page</p> }));
 
 beforeEach(() => {

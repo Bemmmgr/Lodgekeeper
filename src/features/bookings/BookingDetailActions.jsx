@@ -5,6 +5,7 @@ import ConfirmDelete from "../../ui/ConfirmDelete";
 import { useNavigate } from "react-router-dom";
 import { useMoveBack } from "../../hooks/useMoveBack";
 import { useDeleteBooking } from "./useDeleteBooking";
+import { useIsAdmin } from "../staff/staffContext";
 import { useCheckout } from "../check-in-out/useCheckout";
 import { HiArrowUpOnSquare } from "react-icons/hi2";
 
@@ -14,6 +15,7 @@ function BookingDetailActions({ booking: { status, id: bookingId } }) {
   const { deleteBooking, isDeleting } = useDeleteBooking();
   const moveBack = useMoveBack();
   const navigate = useNavigate();
+  const isAdmin = useIsAdmin();
   return (
     <ButtonGroup>
       {status === "unconfirmed" && (
@@ -35,6 +37,7 @@ function BookingDetailActions({ booking: { status, id: bookingId } }) {
         </Button>
       )}
 
+      {isAdmin && (
       <Modal>
         <Modal.Open opens="delete">
           <Button variation="danger">Delete booking</Button>
@@ -51,6 +54,7 @@ function BookingDetailActions({ booking: { status, id: bookingId } }) {
           />
         </Modal.Window>
       </Modal>
+      )}
 
       <Button variation="secondary" onClick={moveBack}>
         Back

@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useIsAdmin } from "../features/staff/staffContext";
 import styled from "styled-components";
 import {
   HiOutlineTableCells,
@@ -55,6 +56,8 @@ const StyledNavLink = styled(NavLink)`
 `;
 
 function MainNav() {
+  const isAdmin = useIsAdmin();
+
   return (
     <nav>
       <NavList>
@@ -82,19 +85,22 @@ function MainNav() {
             <span>Cabins</span>
           </StyledNavLink>
         </li>
-        <li>
-          <StyledNavLink to="/users">
-            <HiOutlineUsers />
-            <span>User</span>
-          </StyledNavLink>
-        </li>
-
-        <li>
-          <StyledNavLink to="/settings">
-            <HiOutlineCog6Tooth />
-            <span>Settings</span>
-          </StyledNavLink>
-        </li>
+        {isAdmin && (
+          <li>
+            <StyledNavLink to="/users">
+              <HiOutlineUsers />
+              <span>Staff</span>
+            </StyledNavLink>
+          </li>
+        )}
+        {isAdmin && (
+          <li>
+            <StyledNavLink to="/settings">
+              <HiOutlineCog6Tooth />
+              <span>Settings</span>
+            </StyledNavLink>
+          </li>
+        )}
       </NavList>
     </nav>
   );

@@ -2,6 +2,7 @@ import styled from "styled-components";
 import Table from "../../ui/Table";
 import { formatCurrency } from "../../utils/helpers";
 import CabinRowActions from "./CabinRowActions";
+import { useIsAdmin } from "../staff/staffContext";
 import type { Cabin as CabinData } from "./cabinTypes";
 
 const Img = styled.img`
@@ -34,6 +35,7 @@ const Discount = styled.div`
 type Props = { cabin: CabinData };
 
 function CabinRow({ cabin }: Props) {
+  const isAdmin = useIsAdmin();
   const { name, maxCapacity, regularPrice, discount, image } = cabin;
   return (
     <Table.Row>
@@ -54,7 +56,7 @@ function CabinRow({ cabin }: Props) {
       ) : (
         <Discount>{formatCurrency(discount)}</Discount>
       )}
-      <CabinRowActions cabin={cabin} />
+      {isAdmin ? <CabinRowActions cabin={cabin} /> : <div />}
     </Table.Row>
   );
 }

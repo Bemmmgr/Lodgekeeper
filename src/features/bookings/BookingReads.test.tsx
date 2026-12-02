@@ -10,6 +10,9 @@ import { BookingReadError } from "../../services/bookingReadError";
 import { bookingDetail, bookingListItem } from "../../test/bookingFixtures";
 import { testQueryClient } from "../../test/queryClient";
 import type { BookingListResult } from "./bookingTypes";
+import { StaffContext } from "../staff/staffContext";
+import { staffMember } from "../../test/staffFixtures";
+import type { StaffRole } from "../staff/staffTypes";
 
 vi.mock("../../services/apiBookingReads", () => ({ getBooking: vi.fn(), getBookings: vi.fn() }));
 const actions = vi.hoisted(() => ({ checkout: vi.fn(), remove: vi.fn() }));
@@ -31,9 +34,10 @@ function LocationProbe() {
   const location = useLocation();
   return <output aria-label="location">{location.pathname}{location.search}</output>;
 }
-function renderPage(path = "/bookings") {
+function renderPage(path = "/bookings", role: StaffRole = "admin") {
   return render(
     <QueryClientProvider client={client}>
+      <StaffContext.Provider value={staffMember(role)}>
       <MemoryRouter initialEntries={[path]}>
         <LocationProbe />
         <Routes>
@@ -42,6 +46,7 @@ function renderPage(path = "/bookings") {
           <Route path="/checkin/:bookingId" element={<p>Check-in destination</p>} />
         </Routes>
       </MemoryRouter>
+      </StaffContext.Provider>
     </QueryClientProvider>,
   );
 }
@@ -221,6 +226,14 @@ describe("booking detail integration", () => {
     vi.mocked(getBooking).mockRejectedValue(new Error("offline"));
     await act(async () => { await client.invalidateQueries({ queryKey: ["booking"] }); });
     await screen.findByRole("alert");
+    expect(screen.queryByRole("button", { name: "Delete booking" })).toBeNull();
+  });
+
+  it("does not offer deleting to front desk staff", async () => {
+    renderPage("/bookings", "front_desk");
+    await screen.findByText("Test Guest");
+    openRowMenu();
+    expect(screen.getByRole("button", { name: "See Details" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete booking" })).toBeNull();
   });
 });

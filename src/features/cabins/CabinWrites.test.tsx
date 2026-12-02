@@ -10,6 +10,8 @@ import { cabin } from "../../test/cabinFixtures";
 import { testQueryClient } from "../../test/queryClient";
 import type { Cabin } from "./cabinTypes";
 import type { ReactNode } from "react";
+import { StaffContext } from "../staff/staffContext";
+import { staffMember } from "../../test/staffFixtures";
 
 vi.mock("../../services/apiCabinWrites", () => ({
   createCabin: vi.fn(), editCabin: vi.fn(), deleteCabin: vi.fn(),
@@ -25,7 +27,11 @@ beforeEach(() => {
 });
 afterEach(() => client.clear());
 function show(element: ReactNode) {
-  return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <StaffContext.Provider value={staffMember("admin")}>{element}</StaffContext.Provider>
+    </QueryClientProvider>,
+  );
 }
 function fillForm() {
   fireEvent.change(screen.getByLabelText("Cabin name"), { target: { value: " New cabin " } });

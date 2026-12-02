@@ -4,6 +4,7 @@ import Modal from "../../ui/Modal";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import { useCheckout } from "../check-in-out/useCheckout";
 import { useDeleteBooking } from "./useDeleteBooking";
+import { useIsAdmin } from "../staff/staffContext";
 import { HiArrowDownOnSquare, HiArrowUpOnSquare, HiEye, HiTrash } from "react-icons/hi2";
 
 /** @param {{ booking: import("./bookingTypes").BookingListItem, readOnly?: boolean }} props */
@@ -11,6 +12,8 @@ function BookingRowActions({ booking: { id: bookingId, status }, readOnly = fals
   const navigate = useNavigate();
   const { checkout, isCheckingOut } = useCheckout();
   const { deleteBooking, isDeleting } = useDeleteBooking();
+  const isAdmin = useIsAdmin();
+  const canDelete = !readOnly && isAdmin;
   return (
     <Modal key={readOnly ? "readonly" : "editable"}>
       {/* building the single booking page */}
@@ -48,13 +51,13 @@ function BookingRowActions({ booking: { id: bookingId, status }, readOnly = fals
           )}
 
           {/* deleting a booking */}
-          {!readOnly && <Modal.Open opens="delete">
+          {canDelete && <Modal.Open opens="delete">
             <Menus.Button icon={<HiTrash />}>Delete booking</Menus.Button>
           </Modal.Open>}
         </Menus.List>
       </Menus.Menu>
 
-      {!readOnly && <Modal.Window name="delete">
+      {canDelete && <Modal.Window name="delete">
         <ConfirmDelete
           resourceName="booking"
           disabled={isDeleting}

@@ -8,6 +8,9 @@ import { cabin } from "../../test/cabinFixtures";
 import { getCabins } from "../../services/apiCabinReads";
 import { getCabins as legacyGetCabins } from "../../services/apiCabins";
 import type { Cabin } from "./cabinTypes";
+import { StaffContext } from "../staff/staffContext";
+import { staffMember } from "../../test/staffFixtures";
+import type { StaffRole } from "../staff/staffTypes";
 
 const db = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn() }));
 vi.mock("../../services/supabase", () => ({
@@ -26,13 +29,15 @@ beforeEach(() => {
 });
 afterEach(() => client.clear());
 
-function renderTable(path = "/cabins") {
+function renderTable(path = "/cabins", role: StaffRole = "admin") {
   return render(
     <QueryClientProvider client={client}>
+      <StaffContext.Provider value={staffMember(role)}>
       <MemoryRouter initialEntries={[path]}>
         <CabinTableOperations />
         <CabinTable />
       </MemoryRouter>
+      </StaffContext.Provider>
     </QueryClientProvider>,
   );
 }
@@ -133,5 +138,12 @@ describe("Cabins API → query cache → table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "Cabin name" })).toBeNull());
     expect(db.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows cabins to front desk staff without the edit menu", async () => {
+    db.select.mockResolvedValue({ data: [cabin({ name: "Read only" })], error: null });
+    renderTable("/cabins", "front_desk");
+    await screen.findByText("Read only");
+    expect(within(screen.getAllByRole("row")[1]).queryByRole("button")).toBeNull();
   });
 });

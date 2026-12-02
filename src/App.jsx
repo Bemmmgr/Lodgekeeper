@@ -18,6 +18,8 @@ import Calendar from "./pages/Calendar";
 import Checkin from "./pages/Checkin";
 import PageNotFound from "./pages/PageNotFound";
 import ProtectedRoute from "./ui/ProtectedRoute";
+import StaffGate from "./features/staff/StaffGate";
+import AdminOnly from "./features/staff/AdminOnly";
 import { DarkModeProvider } from "./context/DarkModeContext";
 
 // Setting up react query
@@ -43,7 +45,9 @@ function App() {
             <Route
               element={
                 <ProtectedRoute>
-                  <AppLayOut />
+                  <StaffGate>
+                    <AppLayOut />
+                  </StaffGate>
                 </ProtectedRoute>
               }
             >
@@ -56,8 +60,22 @@ function App() {
               <Route path="checkin/:bookingId" element={<Checkin />} />
               <Route path="calendar" element={<Calendar />} />
               <Route path="cabins" element={<Cabins />} />
-              <Route path="users" element={<Users />} />
-              <Route path="settings" element={<Settings />} />
+              <Route
+                path="users"
+                element={
+                  <AdminOnly>
+                    <Users />
+                  </AdminOnly>
+                }
+              />
+              <Route
+                path="settings"
+                element={
+                  <AdminOnly>
+                    <Settings />
+                  </AdminOnly>
+                }
+              />
               <Route path="account" element={<Account />} />
             </Route>
 
