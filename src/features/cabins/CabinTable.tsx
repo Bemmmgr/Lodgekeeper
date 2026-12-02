@@ -40,14 +40,13 @@ function CabinTable() {
         <Empty resourceName="cabins" />
       ) : (
         <Menus>
-          <Table columns="72px minmax(0, 1fr) 136px 104px 36px">
+          <Table columns="72px minmax(0, 1fr) 160px 36px">
             <Table.Header>
               <div role="columnheader">
                 <span className="sr-only">Photo</span>
               </div>
               <div role="columnheader">Cabin</div>
               <div role="columnheader" className={styles.number}>Price per night</div>
-              <div role="columnheader" className={styles.number}>Discount</div>
               <div role="columnheader">
                 <span className="sr-only">Actions</span>
               </div>

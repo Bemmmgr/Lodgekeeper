@@ -23,6 +23,7 @@ import { userProfile } from "../features/authentication/userProfile";
 import { useCurrentStaff } from "../features/staff/staffContext";
 import { ROLE_LABEL } from "../features/staff/staffTypes";
 import styles from "./Sidebar.module.css";
+import { initials } from "../utils/initials";
 
 const NAV = [
   { to: "/dashboard", label: "Home", icon: <HiOutlineHome />, adminOnly: false },
@@ -47,10 +48,6 @@ function Hint({ label, children }: { label: string; children: ReactElement }) {
   );
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
-}
 
 function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";

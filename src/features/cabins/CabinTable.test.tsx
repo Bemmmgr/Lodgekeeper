@@ -77,7 +77,7 @@ describe("Cabins API → query cache → table", () => {
     expect(screen.getByText("No image")).toBeTruthy();
     expect(screen.getByText("Capacity unavailable")).toBeTruthy();
     expect(screen.getByText("Unavailable")).toBeTruthy();
-    expect(screen.getByText("Unknown")).toBeTruthy();
+    expect(screen.getByText("Discount unknown")).toBeTruthy();
     expect(screen.queryByText("€0.00")).toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
   });

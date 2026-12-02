@@ -21,15 +21,14 @@ function CabinRow({ cabin }: Props) {
         <div className={styles.name}>{name ?? "Unnamed cabin"}</div>
         <div className={styles.secondary}>{maxCapacity === null ? "Capacity unavailable" : `Fits up to ${maxCapacity} guests`}</div>
       </div>
-      <div className={cx(styles.number, styles.price)}>{regularPrice === null ? "Unavailable" : formatCurrency(regularPrice)}</div>
+      {/* Price with its discount underneath, like an amount and its detail */}
       <div className={styles.number}>
+        <div className={styles.price}>{regularPrice === null ? "Unavailable" : formatCurrency(regularPrice)}</div>
         {discount === null ? (
-          <span className={styles.muted}>Unknown</span>
-        ) : discount === 0 ? (
-          <span className={styles.muted}>&mdash;</span>
-        ) : (
-          <span className={styles.discount}>{formatCurrency(discount)}</span>
-        )}
+          <div className={cx(styles.secondary, styles.muted)}>Discount unknown</div>
+        ) : discount > 0 ? (
+          <div className={cx(styles.secondary, styles.discount)}>{formatCurrency(discount)} off</div>
+        ) : null}
       </div>
       {isAdmin ? <CabinRowActions cabin={cabin} /> : <div />}
     </Table.Row>

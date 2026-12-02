@@ -8,6 +8,7 @@ import Modal from "../../ui/Modal";
 import Select from "../../ui/Select";
 import Spinner from "../../ui/Spinner";
 import { useCurrentStaff } from "./staffContext";
+import { initials } from "../../utils/initials";
 import { ROLE_LABEL, type StaffRole } from "./staffTypes";
 import { useInviteStaff, useRemoveStaff, useStaffList, useUpdateStaffRole } from "./useStaff";
 import styles from "./Staff.module.css";
@@ -80,50 +81,46 @@ function StaffManager() {
           <Button size="small" variation="secondary" onClick={() => void refetch()}>Retry</Button>
         </div>
       ) : (
-        <div className={styles.scroller}>
-        <table className={styles.table}>
-          <thead>
-            <tr><th>Name</th><th>Email</th><th>Role</th><th><span className="sr-only">Actions</span></th></tr>
-          </thead>
-          <tbody>
-            {staff.map((member) => {
-              const isMe = member.id === me?.id;
-              const name = member.full_name || member.email;
-              return (
-                <tr key={member.id}>
-                  <td>{name} {isMe && <span className={styles.muted}>(you)</span>}</td>
-                  <td>{member.email}</td>
-                  <td>
-                    <Select
-                      type="white"
-                      aria-label={`Role of ${name}`}
-                      value={member.role}
-                      options={ROLE_OPTIONS}
-                      disabled={isUpdating}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                        updateRole({ id: member.id, role: e.target.value as StaffRole })
-                      }
-                    />
-                  </td>
-                  <td>
-                    {!isMe && (
-                      <Modal>
-                        <Modal.Open opens={`remove-${member.id}`}>
-                          <Button size="small" variation="secondary" aria-label={`Remove ${name}`}>Remove</Button>
-                        </Modal.Open>
-                        <Modal.Window name={`remove-${member.id}`} title="Remove staff member">
-                          <ConfirmDelete resourceName={`staff member ${name}`} disabled={isRemoving}
-                            onConfirm={() => remove(member.id)} />
-                        </Modal.Window>
-                      </Modal>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        </div>
+        <ul className={styles.list} aria-label="Staff members">
+          {staff.map((member) => {
+            const isMe = member.id === me?.id;
+            const name = member.full_name || member.email;
+            return (
+              <li key={member.id} className={styles.member}>
+                <span className={styles.avatar} aria-hidden="true">{initials(name)}</span>
+                <div className={styles.who}>
+                  <div className={styles.name}>
+                    {name} {isMe && <span className={styles.muted}>(you)</span>}
+                  </div>
+                  <div className={styles.email}>{member.email}</div>
+                </div>
+                <Select
+                  type="white"
+                  aria-label={`Role of ${name}`}
+                  value={member.role}
+                  options={ROLE_OPTIONS}
+                  disabled={isUpdating}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                    updateRole({ id: member.id, role: e.target.value as StaffRole })
+                  }
+                />
+                <div className={styles.action}>
+                  {!isMe && (
+                    <Modal>
+                      <Modal.Open opens={`remove-${member.id}`}>
+                        <Button size="small" variation="secondary" aria-label={`Remove ${name}`}>Remove</Button>
+                      </Modal.Open>
+                      <Modal.Window name={`remove-${member.id}`} title="Remove staff member">
+                        <ConfirmDelete resourceName={`staff member ${name}`} disabled={isRemoving}
+                          onConfirm={() => remove(member.id)} />
+                      </Modal.Window>
+                    </Modal>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <section className={styles.invite} aria-labelledby="invite-heading">

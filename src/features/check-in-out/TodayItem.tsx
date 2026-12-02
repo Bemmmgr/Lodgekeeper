@@ -3,11 +3,8 @@ import CheckoutButton from "./CheckoutButton";
 import type { TodayActivity } from "../../services/apiBookings";
 import { cx } from "../../utils/cx";
 import styles from "../dashboard/Dashboard.module.css";
+import { initials } from "../../utils/initials";
 
-function initials(name: string | null | undefined) {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
-}
 
 function TodayItem({ activity }: { activity: TodayActivity }) {
   const { id, status, guest, numNights, cabinName } = activity;

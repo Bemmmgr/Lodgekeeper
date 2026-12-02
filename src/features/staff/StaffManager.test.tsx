@@ -37,7 +37,7 @@ afterEach(() => client.clear());
 describe("StaffManager", () => {
   it("lists staff with their roles and does not let admins remove themselves", async () => {
     renderManager();
-    const myRow = (await screen.findByText(/Ada Admin/)).closest("tr")!;
+    const myRow = (await screen.findByText(/Ada Admin/)).closest("li")!;
     expect(within(myRow).getByText("(you)")).toBeTruthy();
     expect(within(myRow).queryByRole("button", { name: /Remove/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Remove Fred Desk" })).toBeTruthy();
