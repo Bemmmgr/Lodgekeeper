@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-The client is configured in `src/services/supabase.js`. To run against your own backend, create a Supabase project with `cabins`, `guests`, `bookings` and `settings` tables and replace the project URL and publishable key in that file. In development builds, the sidebar shows a sample-data tool that resets the tables with seed data.
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. The project needs `cabins`, `guests`, `bookings` and `settings` tables. In development builds, the sidebar shows a sample-data tool that resets the tables with seed data.
 
 ## Scripts
 

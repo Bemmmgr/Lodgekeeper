@@ -9,5 +9,10 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
     threads: false,
+    // Placeholder project settings; tests never reach a real Supabase project.
+    env: {
+      VITE_SUPABASE_URL: "https://example.test",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
+    },
   },
 });
