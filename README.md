@@ -67,10 +67,12 @@ flowchart LR
 
 ## Access control
 
-- Every signed-in user is a staff member; anonymous visitors cannot read or change anything. Public sign-up is disabled, so accounts are created by an admin.
-- Row-level security on all four tables allows access to signed-in users only.
-- Images are served through public URLs, but only signed-in users can upload, replace or delete them, and avatars can only be changed by the user who uploaded them.
-- All policies are versioned in [`supabase/policies.sql`](supabase/policies.sql); data rules such as the no-overlap constraint are in [`supabase/constraints.sql`](supabase/constraints.sql).
+- Two roles. **Front desk** staff create and update bookings and guests and check guests in and out. **Admins** can also manage cabins and their images, change settings, delete bookings and guests, and manage staff.
+- Access depends on a row in the `staff` table, not just on being signed in: a user without one sees nothing. Row-level security checks the role in the database (`is_staff()`, `is_admin()`), so hiding buttons in the interface is only a convenience.
+- The database keeps at least one admin, and signed-in users can only change a staff member's role and name.
+- Anonymous visitors cannot read or change anything, and public sign-up is disabled.
+- Images are served through public URLs; only admins can upload, replace or delete cabin images, and avatars can only be changed by the user who uploaded them.
+- Roles are defined in [`supabase/staff.sql`](supabase/staff.sql) and all policies in [`supabase/policies.sql`](supabase/policies.sql); data rules such as the no-overlap constraint are in [`supabase/constraints.sql`](supabase/constraints.sql).
 
 ## Testing
 
@@ -92,8 +94,8 @@ Requires Node.js 18 or later.
 
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project.
-3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run [`supabase/policies.sql`](supabase/policies.sql) and [`supabase/constraints.sql`](supabase/constraints.sql) in the Supabase SQL Editor. Disable public sign-up in the Auth settings and create a staff user under Authentication → Users.
-4. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that staff user to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
+3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run, in the Supabase SQL Editor and in this order: [`supabase/staff.sql`](supabase/staff.sql), [`supabase/policies.sql`](supabase/policies.sql) and [`supabase/constraints.sql`](supabase/constraints.sql). Disable public sign-up in the Auth settings, create your first user under Authentication → Users, and make it an admin with [`supabase/bootstrap-staff.sql`](supabase/bootstrap-staff.sql).
+4. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that admin to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
 5. Start the dev server: `npm run dev`
 
 ## Scripts
