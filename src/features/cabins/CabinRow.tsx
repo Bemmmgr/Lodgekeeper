@@ -18,16 +18,16 @@ const Cabin = styled.div`
   font-size: 1.6rem;
   font-weight: 600;
   color: var(--color-grey-600);
-  font-family: "Sono";
+  font-variant-numeric: tabular-nums;
 `;
 
 const Price = styled.div`
-  font-family: "Sono";
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
 `;
 
 const Discount = styled.div`
-  font-family: "Sono";
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   color: var(--color-green-700);
 `;

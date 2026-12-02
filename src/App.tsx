@@ -11,7 +11,7 @@ import Settings from "./pages/Settings";
 import Account from "./pages/Account";
 import Login from "./pages/Login";
 import SetPassword from "./pages/SetPassword";
-import AppLayOut from "./ui/AppLayOut";
+import AppLayout from "./ui/AppLayout";
 import Booking from "./pages/Booking";
 import NewBooking from "./pages/NewBooking";
 import Calendar from "./pages/Calendar";
@@ -39,7 +39,7 @@ function App() {
               element={
                 <ProtectedRoute>
                   <StaffGate>
-                    <AppLayOut />
+                    <AppLayout />
                   </StaffGate>
                 </ProtectedRoute>
               }

@@ -45,7 +45,7 @@ const Header = styled.header`
   }
 
   & span {
-    font-family: "Sono";
+    font-variant-numeric: tabular-nums;
     font-size: 2rem;
     margin-left: 4px;
   }

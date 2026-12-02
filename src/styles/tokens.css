@@ -1,0 +1,79 @@
+/*
+ * Design tokens for the redesign. Components on CSS Modules read only these.
+ * Light values sit on :root; .dark-mode on <html> (DarkModeProvider) swaps them.
+ * Sizes are px: the legacy styled-components keep html at 62.5% until they are gone.
+ */
+:root {
+  --font-sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-title: 20px;
+  --text-page: 28px;
+  --text-display: 40px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 272px;
+  --sidebar-width-collapsed: 80px;
+  --content-max: 1080px;
+
+  /* Neutrals */
+  --surface: #ffffff;
+  --surface-hover: #f4f6f3;
+  --text: #181818;
+  --text-secondary: #5c625c;
+  --line: #eceeea;
+  --track: #e4e8e2;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 14%);
+
+  /* Brand: pine */
+  --accent: #2f5d46;
+  --accent-fill: #2f5d46;
+  --on-accent: #ffffff;
+  --accent-soft: #e7efe4;
+
+  /* Booking status */
+  --status-unconfirmed-bg: #f4e6d3;
+  --status-unconfirmed-fg: #7a4e26;
+  --status-checked-in-bg: #dce8d8;
+  --status-checked-in-fg: #2f5d46;
+  --status-checked-out-bg: #ecedeb;
+  --status-checked-out-fg: #5c615c;
+}
+
+:root.dark-mode {
+  --surface: #141614;
+  --surface-hover: #1d201d;
+  --text: #eceeea;
+  --text-secondary: #a4aaa3;
+  --line: #262926;
+  --track: #2c302c;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 45%);
+
+  --accent: #a7d3b8;
+  --accent-fill: #8fc2a3;
+  --on-accent: #0f1e16;
+  --accent-soft: #223128;
+
+  --status-unconfirmed-bg: #3a2e22;
+  --status-unconfirmed-fg: #e2b892;
+  --status-checked-in-bg: #223128;
+  --status-checked-in-fg: #a7d3b8;
+  --status-checked-out-bg: #2a2d2a;
+  --status-checked-out-fg: #b4b8b3;
+}

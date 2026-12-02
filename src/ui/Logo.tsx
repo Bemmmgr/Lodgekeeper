@@ -16,11 +16,11 @@ const Wordmark = styled.span`
 `;
 
 // Inline SVG so the mark follows the active theme through CSS variables
-function LogoMark() {
+export function LogoMark({ size = 56 }: { size?: number }) {
   return (
     <svg
-      width="56"
-      height="56"
+      width={size}
+      height={size}
       viewBox="0 0 48 48"
       fill="none"
       stroke="currentColor"
