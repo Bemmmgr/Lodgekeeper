@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import AppLayOut from "./ui/AppLayOut";
 import Booking from "./pages/Booking";
 import NewBooking from "./pages/NewBooking";
+import Calendar from "./pages/Calendar";
 import Checkin from "./pages/Checkin";
 import PageNotFound from "./pages/PageNotFound";
 import ProtectedRoute from "./ui/ProtectedRoute";
@@ -53,6 +54,7 @@ function App() {
               <Route path="bookings/new" element={<NewBooking />} />
               <Route path="bookings/:bookingId" element={<Booking />} />
               <Route path="checkin/:bookingId" element={<Checkin />} />
+              <Route path="calendar" element={<Calendar />} />
               <Route path="cabins" element={<Cabins />} />
               <Route path="users" element={<Users />} />
               <Route path="settings" element={<Settings />} />

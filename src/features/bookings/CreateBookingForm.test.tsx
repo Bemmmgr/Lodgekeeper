@@ -35,10 +35,10 @@ function Location() {
   return <output aria-label="location">{useLocation().pathname}</output>;
 }
 
-function renderForm() {
+function renderForm(path = "/bookings/new") {
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/bookings/new"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/bookings/new" element={<CreateBookingForm />} />
           <Route path="*" element={null} />
@@ -130,5 +130,13 @@ describe("CreateBookingForm", () => {
     expect(screen.getByText(/Step 1 of 3/)).toBeTruthy();
     expect(createGuest).not.toHaveBeenCalled();
     expect(createBooking).toHaveBeenCalledWith(expect.objectContaining({ guestId: 12 }));
+  });
+
+  it("starts from the cabin and date chosen on the calendar", async () => {
+    renderForm(`/bookings/new?cabin=3&start=${day(5)}`);
+    expect((screen.getByLabelText("Cabin") as HTMLSelectElement).value).toBe("3");
+    expect((screen.getByLabelText("Check-in") as HTMLInputElement).value).toBe(day(5));
+    expect((screen.getByLabelText("Check-out") as HTMLInputElement).value).toBe(day(7));
+    expect(await screen.findByText(/Available · 2 nights/)).toBeTruthy();
   });
 });

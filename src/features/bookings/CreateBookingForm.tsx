@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 import Button from "../../ui/Button";
 import Checkbox from "../../ui/Checkbox";
@@ -91,6 +91,7 @@ function guestIssues(mode: "existing" | "new", selected: GuestOption | null, dra
 
 function CreateBookingForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { cabins: cabinRows, isLoading: loadingCabins } = useCabins();
   const { data: settings, isLoading: loadingSettings } = useSettings();
   const { createBooking, isCreating, error: saveError, reset: resetSave } = useCreateBooking();
@@ -100,11 +101,17 @@ function CreateBookingForm() {
   const cabins = useMemo(() => bookableCabins(cabinRows ?? []), [cabinRows]);
 
   const [step, setStep] = useState<Step>("stay");
-  const [stay, setStay] = useState<StayInput>({
-    cabinId: null,
-    startDate: dayToDateInput(today),
-    endDate: dayToDateInput(today + 2),
-    numGuests: 1,
+  // The calendar links here with ?cabin=<id>&start=<YYYY-MM-DD>
+  const [stay, setStay] = useState<StayInput>(() => {
+    const cabinParam = Number(searchParams.get("cabin"));
+    const startParam = searchParams.get("start") ?? "";
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(startParam) && dayNumber(startParam) >= today ? dayNumber(startParam) : today;
+    return {
+      cabinId: Number.isInteger(cabinParam) && cabinParam > 0 ? cabinParam : null,
+      startDate: dayToDateInput(start),
+      endDate: dayToDateInput(start + 2),
+      numGuests: 1,
+    };
   });
   const [guestMode, setGuestMode] = useState<"existing" | "new">("existing");
   const [search, setSearch] = useState("");

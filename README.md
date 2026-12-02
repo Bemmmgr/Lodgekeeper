@@ -6,6 +6,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 
 ## Features
 
+- **Calendar**: four weeks of cabin occupancy, one row per cabin, with each stay linking to its booking; clicking a free night starts a new booking for that cabin and date. The visible week is kept in the URL.
 - **Cabins**: create, edit, duplicate and delete cabins with image upload; filter by discount and sort.
 - **Bookings**: filter by status, sort by date or amount, server-side pagination; booking detail view.
 - **New bookings**: a three-step form (stay, guest, review) that checks availability, the stay rules from settings and cabin capacity, prices the stay, and finds an existing guest or adds a new one.
@@ -73,11 +74,12 @@ flowchart LR
 
 ## Testing
 
-198 tests in 21 files, run with Vitest and React Testing Library.
+208 tests in 23 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
 - Components and hooks: URL normalisation, pagination recovery, stale-cache behaviour, form submission and failure paths.
+- Calendar layout: week alignment, clipping stays to the window, checkout-day turnovers, URL navigation.
 - Booking rules and the new-booking form: stay limits, capacity, overlaps (including checkout-day turnovers), pricing, and the database overlap error.
 - Dashboard metrics and demo data: period clipping, ADR and RevPAR, weekly aggregation; booking rules for generated data across several days and seeds.
 - Regression tests for fixed bugs, each confirmed to fail on the old code.
@@ -109,7 +111,7 @@ Requires Node.js 18 or later.
 
 ```
 src/
-  features/   cabins, bookings, check-in-out, dashboard, settings, authentication
+  features/   cabins, bookings, calendar, check-in-out, dashboard, settings, authentication
   services/   Supabase queries, response parsers and their tests
   ui/         shared components (Modal, Menus and Table use the compound-component pattern)
   pages/      route components
@@ -121,7 +123,6 @@ supabase/     access policies, data constraints, cabin photos for seeding
 
 ## Roadmap
 
-- Cabin occupancy calendar
 - Admin and front-desk roles, with staff invitations replacing sign-up
 - Redesigned interface
 - End-to-end tests, CI and a live demo

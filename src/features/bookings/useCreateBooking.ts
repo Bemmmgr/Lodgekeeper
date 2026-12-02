@@ -24,6 +24,7 @@ export function useCreateBooking() {
       void queryClient.invalidateQueries({ queryKey: ["stays"] });
       void queryClient.invalidateQueries({ queryKey: ["today-activity"] });
       void queryClient.invalidateQueries({ queryKey: ["booked-ranges"] });
+      void queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
   });
   return { createBooking: mutate, isCreating: isLoading, error, reset };
