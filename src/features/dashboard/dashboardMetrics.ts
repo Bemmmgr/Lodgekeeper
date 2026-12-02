@@ -1,3 +1,7 @@
+import { DAY_MS, dayNumber, dayToIso } from "../../utils/days";
+
+export { dayNumber, dayToIso };
+
 // Dashboard metrics for a selected period ending today.
 //
 // Booking dates are stored at UTC midnight, so all date arithmetic here works on
@@ -10,7 +14,6 @@ export const DEFAULT_DASHBOARD_RANGE: DashboardRange = 30;
 
 /** Ranges longer than this are charted per week instead of per day. */
 const DAILY_CHART_MAX_DAYS = 90;
-const DAY_MS = 86_400_000;
 const OCCUPIED_STATUSES = new Set(["checked-in", "checked-out"]);
 
 export interface DashboardPeriod {
@@ -55,22 +58,6 @@ export function parseDashboardDays(value: string | null): DashboardRange {
   return (DASHBOARD_RANGES as readonly number[]).includes(days)
     ? (days as DashboardRange)
     : DEFAULT_DASHBOARD_RANGE;
-}
-
-function hasTimezone(value: string) {
-  return /(z|[+-]\d\d:?\d\d)$/i.test(value);
-}
-
-/** Whole UTC day number of a date, an ISO date ("2026-12-02") or an ISO timestamp. */
-export function dayNumber(value: string | Date): number {
-  if (value instanceof Date) return Math.floor(value.getTime() / DAY_MS);
-  const iso = value.length === 10 ? `${value}T00:00:00Z` : hasTimezone(value) ? value : `${value}Z`;
-  return Math.floor(Date.parse(iso) / DAY_MS);
-}
-
-/** ISO timestamp at UTC midnight of a day number, the format bookings are stored in. */
-export function dayToIso(day: number): string {
-  return new Date(day * DAY_MS).toISOString();
 }
 
 export function dashboardPeriod(days: DashboardRange, today: Date = new Date()): DashboardPeriod {
