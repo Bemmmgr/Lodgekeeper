@@ -12,6 +12,7 @@ import type { Cabin } from "./cabinTypes";
 import type { ReactNode } from "react";
 import { StaffContext } from "../staff/staffContext";
 import { staffMember } from "../../test/staffFixtures";
+import { openMenu } from "../../test/menu";
 
 vi.mock("../../services/apiCabinWrites", () => ({
   createCabin: vi.fn(), editCabin: vi.fn(), deleteCabin: vi.fn(),
@@ -112,11 +113,11 @@ describe("typed Cabin form → mutation hooks", () => {
 describe("Cabins actions and shared menu compatibility", () => {
   function showRow(row: Cabin) {
     show(<Menus><Table columns="1fr"><CabinRow cabin={row} /></Table></Menus>);
-    fireEvent.click(within(screen.getByRole("row")).getByRole("button"));
+    openMenu(within(screen.getByRole("row")).getByRole("button"));
   }
   it("duplicates via an explicit image-reference command", async () => {
     showRow(record);
-    fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
     await waitFor(() => expect(createCabin).toHaveBeenCalledOnce());
     expect(createCabin).toHaveBeenCalledWith(expect.objectContaining({
       name: "Copy of 001", image: { kind: "existing", url },
@@ -124,15 +125,15 @@ describe("Cabins actions and shared menu compatibility", () => {
   });
   it("disables duplication of incomplete read data and forwards disabled to the actual button", () => {
     showRow(cabin({ regularPrice: null }));
-    const duplicate = screen.getByRole("button", { name: "Duplicate" });
-    expect(duplicate.hasAttribute("disabled")).toBe(true);
+    const duplicate = screen.getByRole("menuitem", { name: "Duplicate" });
+    expect(duplicate.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(duplicate);
     expect(createCabin).not.toHaveBeenCalled();
   });
   it("preserves delete IDs and cache invalidation through the confirmation dialog", async () => {
     const invalidate = vi.spyOn(client, "invalidateQueries");
     showRow(record);
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(deleteCabin).toHaveBeenCalledWith(1));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["cabins"] });

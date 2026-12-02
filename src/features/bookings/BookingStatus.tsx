@@ -1,6 +1,12 @@
-import Tag from "../../ui/Tag";
+import { cx } from "../../utils/cx";
+import styles from "./Bookings.module.css";
+
+const LABEL: Record<string, string> = {
+  unconfirmed: "Unconfirmed",
+  "checked-in": "Checked in",
+  "checked-out": "Checked out",
+};
 
 export default function BookingStatus({ status }: { status: string | null }) {
-  const color = status === "unconfirmed" ? "blue" : status === "checked-in" ? "green" : "silver";
-  return <Tag type={color}>{status?.replace(/-/g, " ") || "Unknown status"}</Tag>;
+  return <span className={cx(styles.status, status !== null && styles[status])}>{status ? LABEL[status] ?? status.replace(/-/g, " ") : "Unknown status"}</span>;
 }

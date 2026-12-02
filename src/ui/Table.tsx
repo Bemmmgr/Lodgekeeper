@@ -1,101 +1,50 @@
-import { createContext, useContext, type ReactNode } from "react";
-import styled from "styled-components";
-
-const StyledTable = styled.div`
-  border: 1px solid var(--color-grey-200);
-
-  font-size: 1.4rem;
-  background-color: var(--color-grey-0);
-  border-radius: 7px;
-  overflow: hidden;
-`;
-
-const CommonRow = styled.div<{ $columns: string }>`
-  display: grid;
-  grid-template-columns: ${(props) => props.$columns};
-  column-gap: 2.4rem;
-  align-items: center;
-  transition: none;
-`;
-
-const StyledHeader = styled(CommonRow)`
-  padding: 1.6rem 2.4rem;
-
-  background-color: var(--color-grey-50);
-  border-bottom: 1px solid var(--color-grey-100);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  font-weight: 600;
-  color: var(--color-grey-600);
-`;
-
-const StyledRow = styled(CommonRow)`
-  padding: 1.2rem 2.4rem;
-
-  &:not(:last-child) {
-    border-bottom: 1px solid var(--color-grey-100);
-  }
-`;
-
-const StyledBody = styled.section`
-  margin: 0.4rem 0;
-`;
-
-const Footer = styled.footer`
-  background-color: var(--color-grey-50);
-  display: flex;
-  justify-content: center;
-  padding: 1.2rem;
-
-  /* This will hide the footer when it contains no child elements. Possible thanks to the parent selector :has 🎉 */
-  &:not(:has(*)) {
-    display: none;
-  }
-`;
-
-const Empty = styled.p`
-  font-size: 1.6rem;
-  font-weight: 500;
-  text-align: center;
-  margin: 2.4rem;
-`;
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import styles from "./Table.module.css";
 
 // Compound table: the column template is set once and shared by every row
 const TableContext = createContext<{ columns: string } | null>(null);
 
-function useColumns() {
+function useColumns(): CSSProperties {
   const context = useContext(TableContext);
   if (!context) throw new Error("Table components must be used inside <Table>");
-  return context.columns;
+  return { "--table-columns": context.columns } as CSSProperties;
 }
 
 function Table({ columns, children }: { columns: string; children: ReactNode }) {
   return (
     <TableContext.Provider value={{ columns }}>
-      <StyledTable role="table">{children}</StyledTable>
+      <div className={styles.scroller}>
+        <div className={styles.table} role="table">
+          {children}
+        </div>
+      </div>
     </TableContext.Provider>
   );
 }
 
 function Header({ children }: { children: ReactNode }) {
   return (
-    <StyledHeader role="row" $columns={useColumns()} as="header">
+    <header className={styles.header} role="row" style={useColumns()}>
       {children}
-    </StyledHeader>
+    </header>
   );
 }
 
 function Row({ children }: { children: ReactNode }) {
   return (
-    <StyledRow role="row" $columns={useColumns()}>
+    <div className={styles.row} role="row" style={useColumns()}>
       {children}
-    </StyledRow>
+    </div>
   );
 }
 
 function Body<T>({ data, render }: { data: T[]; render: (item: T) => ReactNode }) {
-  if (!data.length) return <Empty>No data to show at the moment</Empty>;
-  return <StyledBody>{data.map(render)}</StyledBody>;
+  if (!data.length) return <p className={styles.empty}>No data to show at the moment</p>;
+  return <section>{data.map(render)}</section>;
+}
+
+function Footer({ children }: { children: ReactNode }) {
+  return <footer className={styles.footer}>{children}</footer>;
 }
 
 Table.Header = Header;

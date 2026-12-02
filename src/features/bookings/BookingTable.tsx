@@ -8,6 +8,7 @@ import Spinner from "../../ui/Spinner";
 import Pagination from "../../ui/Pagination";
 import BookingQueryError from "./BookingQueryError";
 import type { BookingListItem } from "./bookingTypes";
+import styles from "./Bookings.module.css";
 
 function BookingTable() {
   const { bookings, isLoading, count, page, isError, error, isFetching, refetch } = useBookings();
@@ -24,14 +25,16 @@ function BookingTable() {
     {isError && queryError}
     {!bookings.length ? <Empty resourceName="bookings" /> : (
     <Menus>
-      <Table columns="0.6fr 2fr 2.4fr 1.4fr 1fr 3.2rem">
+      <Table columns="72px minmax(0, 2fr) minmax(0, 2fr) 128px 104px 36px">
         <Table.Header>
-          <div>Cabin</div>
-          <div>Guest</div>
-          <div>Dates</div>
-          <div>Status</div>
-          <div>Amount</div>
-          <div></div>
+          <div role="columnheader">Cabin</div>
+          <div role="columnheader">Guest</div>
+          <div role="columnheader">Stay</div>
+          <div role="columnheader">Status</div>
+          <div role="columnheader" className={styles.end}>Amount</div>
+          <div role="columnheader">
+            <span className="sr-only">Actions</span>
+          </div>
         </Table.Header>
 
         <Table.Body

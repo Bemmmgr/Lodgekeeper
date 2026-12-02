@@ -13,6 +13,7 @@ import type { BookingListResult } from "./bookingTypes";
 import { StaffContext } from "../staff/staffContext";
 import { staffMember } from "../../test/staffFixtures";
 import type { StaffRole } from "../staff/staffTypes";
+import { openMenu } from "../../test/menu";
 
 vi.mock("../../services/apiBookingReads", () => ({ getBooking: vi.fn(), getBookings: vi.fn() }));
 const actions = vi.hoisted(() => ({ checkout: vi.fn(), remove: vi.fn() }));
@@ -51,7 +52,7 @@ function renderPage(path = "/bookings", role: StaffRole = "admin") {
   );
 }
 function openRowMenu() {
-  fireEvent.click(within(screen.getAllByRole("row")[1]).getByRole("button"));
+  openMenu(within(screen.getAllByRole("row")[1]).getByRole("button"));
 }
 
 describe("booking list integration", () => {
@@ -145,7 +146,7 @@ describe("booking list integration", () => {
     renderPage();
     await screen.findByText("Test Guest");
     openRowMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Delete booking" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete booking" }));
     expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
     vi.mocked(getBookings).mockRejectedValue(new Error("offline"));
     await act(async () => { await client.invalidateQueries({ queryKey: ["bookings"] }); });
@@ -153,16 +154,16 @@ describe("booking list integration", () => {
     expect(screen.getByText("Test Guest")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
     openRowMenu();
-    expect(screen.getByRole("button", { name: "See Details" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "See Details" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Check in" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Delete booking" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Delete booking" })).toBeNull();
   });
 
   it("navigates from list to detail using the existing detail query key", async () => {
     renderPage();
     await screen.findByText("Test Guest");
     openRowMenu();
-    fireEvent.click(screen.getByRole("button", { name: "See Details" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "See Details" }));
     await screen.findByRole("heading", { name: "Booking #42" });
     expect(getBooking).toHaveBeenCalledWith("42");
     expect(client.getQueryData(["booking", "42"])).toEqual(bookingDetail());
@@ -176,10 +177,10 @@ describe("booking list integration", () => {
     renderPage();
     await screen.findByText("Test Guest");
     openRowMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Check out" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Check out" }));
     expect(actions.checkout).toHaveBeenCalledWith(42);
     openRowMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Delete booking" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete booking" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(actions.remove).toHaveBeenCalledWith(42);
   });
@@ -226,14 +227,14 @@ describe("booking detail integration", () => {
     vi.mocked(getBooking).mockRejectedValue(new Error("offline"));
     await act(async () => { await client.invalidateQueries({ queryKey: ["booking"] }); });
     await screen.findByRole("alert");
-    expect(screen.queryByRole("button", { name: "Delete booking" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Delete booking" })).toBeNull();
   });
 
   it("does not offer deleting to front desk staff", async () => {
     renderPage("/bookings", "front_desk");
     await screen.findByText("Test Guest");
     openRowMenu();
-    expect(screen.getByRole("button", { name: "See Details" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Delete booking" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "See Details" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Delete booking" })).toBeNull();
   });
 });

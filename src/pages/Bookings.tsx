@@ -1,22 +1,21 @@
-import Row from "../ui/Row";
+import { HiPlus } from "react-icons/hi2";
 import { LinkButton } from "../ui/Button";
-import Heading from "../ui/Heading";
 import BookingTable from "../features/bookings/BookingTable";
 import BookingTableOperations from "../features/bookings/BookingTableOperations";
+import styles from "../features/bookings/Bookings.module.css";
 
 function Bookings() {
   return (
     <>
-      <Row type="horizontal">
-        <Heading as="h1">All bookings</Heading>
-        <BookingTableOperations />
-      </Row>
-
-      <BookingTable />
-
-      <div>
-        <LinkButton to="/bookings/new">New booking</LinkButton>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Bookings</h1>
+        <LinkButton to="/bookings/new">
+          <HiPlus aria-hidden="true" />
+          New booking
+        </LinkButton>
       </div>
+      <BookingTableOperations />
+      <BookingTable />
     </>
   );
 }

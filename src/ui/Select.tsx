@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from "react";
-import styled from "styled-components";
+import { cx } from "../utils/cx";
+import styles from "./Select.module.css";
 
 export interface SelectOption {
   value: string | number;
@@ -7,33 +8,19 @@ export interface SelectOption {
 }
 type SelectProps = Omit<ComponentPropsWithoutRef<"select">, "type"> & {
   options: SelectOption[];
-  /** "white" uses a lighter border, for toolbars */
+  /** "white": the quiet toolbar style */
   type?: "white";
 };
 
-const StyledSelect = styled.select<{ $type?: "white" }>`
-  font-size: 1.4rem;
-  padding: 0.8rem 1.2rem;
-  border: 1px solid
-    ${(props) =>
-      props.$type === "white"
-        ? "var(--color-grey-100)"
-        : "var(--color-grey-300)"};
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-grey-0);
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-`;
-
-function Select({ options, value, onChange, type, ...props }: SelectProps) {
+function Select({ options, value, onChange, type, className, ...props }: SelectProps) {
   return (
-    <StyledSelect value={value} onChange={onChange} $type={type} {...props}>
+    <select value={value} onChange={onChange} className={cx(styles.select, type === "white" && styles.quiet, className)} {...props}>
       {options.map((option) => (
         <option value={option.value} key={option.value}>
           {option.label}
         </option>
       ))}
-    </StyledSelect>
+    </select>
   );
 }
 

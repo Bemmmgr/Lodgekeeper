@@ -1,54 +1,31 @@
-import styled from "styled-components";
 import Table from "../../ui/Table";
 import BookingStatus from "./BookingStatus";
 import BookingRowActions from "./BookingRowActions";
-import { bookingAmount, bookingDate, bookingRelativeDate } from "./bookingDisplay";
+import { bookingAmount, stayDetail, stayRange } from "./bookingDisplay";
 import type { BookingListItem } from "./bookingTypes";
-
-const Cabin = styled.div`
-  font-size: 1.6rem;
-  font-weight: 600;
-  color: var(--color-grey-600);
-  font-variant-numeric: tabular-nums;
-`;
-
-const Stacked = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-
-  & span:first-child {
-    font-weight: 500;
-  }
-
-  & span:last-child {
-    color: var(--color-grey-500);
-    font-size: 1.2rem;
-  }
-`;
-
-const Amount = styled.div`
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-`;
+import styles from "./Bookings.module.css";
 
 function BookingRow({ booking, readOnly = false }: { booking: BookingListItem; readOnly?: boolean }) {
-  const { startDate, endDate, numNights, totalPrice, status, guests, cabins } = booking;
+  const { startDate, endDate, totalPrice, status, guests, cabins } = booking;
+
   return (
     <Table.Row>
-      <Cabin>{cabins?.name ?? "Cabin unavailable"}</Cabin>
-      <Stacked>
-        <span>{guests?.fullName ?? "Guest unavailable"}</span>
-        <span>{guests?.email ?? "Email unavailable"}</span>
-      </Stacked>
-      <Stacked>
-        <span>{bookingRelativeDate(startDate)} &rarr; {numNights ?? "Unknown"} night stay</span>
-        <span>{bookingDate(startDate)} &mdash; {bookingDate(endDate)}</span>
-      </Stacked>
-      <BookingStatus status={status} />
-      <Amount>{bookingAmount(totalPrice)}</Amount>
+      <div className={styles.cabin}>{cabins?.name ?? "Cabin unavailable"}</div>
+      <div>
+        <div className={styles.primary}>{guests?.fullName ?? "Guest unavailable"}</div>
+        <div className={styles.secondary}>{guests?.email ?? "Email unavailable"}</div>
+      </div>
+      <div>
+        <div className={styles.dates}>{stayRange(startDate, endDate)}</div>
+        <div className={styles.secondary}>{stayDetail(booking)}</div>
+      </div>
+      <div>
+        <BookingStatus status={status} />
+      </div>
+      <div className={styles.amount}>{bookingAmount(totalPrice)}</div>
       <BookingRowActions booking={booking} readOnly={readOnly} />
     </Table.Row>
   );
 }
+
 export default BookingRow;

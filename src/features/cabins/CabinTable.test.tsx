@@ -9,6 +9,7 @@ import type { Cabin } from "./cabinTypes";
 import { StaffContext } from "../staff/staffContext";
 import { staffMember } from "../../test/staffFixtures";
 import type { StaffRole } from "../staff/staffTypes";
+import { openMenu } from "../../test/menu";
 
 const db = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn() }));
 vi.mock("../../services/supabase", () => ({
@@ -127,10 +128,10 @@ describe("Cabins API → query cache → table", () => {
     renderTable();
     await screen.findByText("Editable");
     const row = screen.getAllByRole("row")[1];
-    fireEvent.click(within(row).getByRole("button"));
-    expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    openMenu(within(row).getByRole("button"));
+    expect(screen.getByRole("menuitem", { name: "Duplicate" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Cabin name" }).value).toBe("Editable");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "Cabin name" })).toBeNull());
