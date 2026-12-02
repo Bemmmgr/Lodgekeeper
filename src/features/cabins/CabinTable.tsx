@@ -8,6 +8,7 @@ import Empty from "../../ui/Empty";
 import CabinQueryError from "./CabinQueryError";
 import { getVisibleCabins } from "./cabinTableModel";
 import type { Cabin } from "./cabinTypes";
+import styles from "./Cabins.module.css";
 
 // fetching cabins data
 function CabinTable() {
@@ -39,14 +40,17 @@ function CabinTable() {
         <Empty resourceName="cabins" />
       ) : (
         <Menus>
-          <Table columns="0.6fr 1.8fr 2.2fr 1fr 1fr 1fr">
+          <Table columns="72px minmax(0, 2fr) 120px 120px 36px">
             <Table.Header>
-              <div></div>
-              <div>Cabin</div>
-              <div>Capacity</div>
-              <div>Price</div>
-              <div>Discount</div>
-              <div></div>
+              <div role="columnheader">
+                <span className="sr-only">Photo</span>
+              </div>
+              <div role="columnheader">Cabin</div>
+              <div role="columnheader" className={styles.number}>Price per night</div>
+              <div role="columnheader" className={styles.number}>Discount</div>
+              <div role="columnheader">
+                <span className="sr-only">Actions</span>
+              </div>
             </Table.Header>
 
             <Table.Body

@@ -1,0 +1,57 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-page);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.image {
+  display: block;
+  width: 72px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.noImage {
+  width: 72px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--neutral-fill);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.secondary {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  font-weight: 600;
+}
+
+.discount {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--text-secondary);
+}

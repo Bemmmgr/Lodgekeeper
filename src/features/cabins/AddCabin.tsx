@@ -1,3 +1,4 @@
+import { HiPlus } from "react-icons/hi2";
 import Modal from "../../ui/Modal";
 import Button from "../../ui/Button";
 import CreateCabinForm from "./CreateCabinForm";
@@ -7,7 +8,10 @@ function AddCabin() {
     <div>
       <Modal>
         <Modal.Open opens="cabin-form">
-          <Button>Add new cabin</Button>
+          <Button>
+            <HiPlus aria-hidden="true" />
+            New cabin
+          </Button>
         </Modal.Open>
         <Modal.Window name="cabin-form" title="New cabin">
           <CreateCabinForm />

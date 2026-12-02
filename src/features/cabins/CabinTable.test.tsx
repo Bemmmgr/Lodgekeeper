@@ -42,7 +42,7 @@ function renderTable(path = "/cabins", role: StaffRole = "admin") {
 }
 
 function displayedNames() {
-  return screen.getAllByRole("row").slice(1).map((row) => row.children[1].textContent);
+  return screen.getAllByRole("row").slice(1).map((row) => row.children[1].firstElementChild?.textContent);
 }
 
 describe("Cabins API → query cache → table", () => {

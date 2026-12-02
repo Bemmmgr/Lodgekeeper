@@ -1,61 +1,36 @@
-import styled from "styled-components";
 import Table from "../../ui/Table";
 import { formatCurrency } from "../../utils/helpers";
+import { cx } from "../../utils/cx";
 import CabinRowActions from "./CabinRowActions";
 import { useIsAdmin } from "../staff/staffContext";
 import type { Cabin as CabinData } from "./cabinTypes";
-
-const Img = styled.img`
-  display: block;
-  width: 6.4rem;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  object-position: center;
-  transform: scale(1.5) translateX(-7px);
-`;
-
-const Cabin = styled.div`
-  font-size: 1.6rem;
-  font-weight: 600;
-  color: var(--color-grey-600);
-  font-variant-numeric: tabular-nums;
-`;
-
-const Price = styled.div`
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-`;
-
-const Discount = styled.div`
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  color: var(--color-green-700);
-`;
+import styles from "./Cabins.module.css";
 
 type Props = { cabin: CabinData };
 
 function CabinRow({ cabin }: Props) {
   const isAdmin = useIsAdmin();
   const { name, maxCapacity, regularPrice, discount, image } = cabin;
+
   return (
     <Table.Row>
-      {image ? <Img src={image} alt={name ?? "Cabin"} /> : <span>No image</span>}
-      <Cabin>{name ?? "Unnamed cabin"}</Cabin>
+      {image ? <img className={styles.image} src={image} alt={name ?? "Cabin"} /> : <span className={styles.noImage}>
+          <span className="sr-only">No image</span>
+        </span>}
       <div>
-        {maxCapacity === null
-          ? "Capacity unavailable"
-          : `Fits up to ${maxCapacity} guests`}
+        <div className={styles.name}>{name ?? "Unnamed cabin"}</div>
+        <div className={styles.secondary}>{maxCapacity === null ? "Capacity unavailable" : `Fits up to ${maxCapacity} guests`}</div>
       </div>
-      <Price>
-        {regularPrice === null ? "Unavailable" : formatCurrency(regularPrice)}
-      </Price>
-      {discount === null ? (
-        <span>Unknown</span>
-      ) : discount === 0 ? (
-        <span>&mdash;</span>
-      ) : (
-        <Discount>{formatCurrency(discount)}</Discount>
-      )}
+      <div className={cx(styles.number, styles.price)}>{regularPrice === null ? "Unavailable" : formatCurrency(regularPrice)}</div>
+      <div className={styles.number}>
+        {discount === null ? (
+          <span className={styles.muted}>Unknown</span>
+        ) : discount === 0 ? (
+          <span className={styles.muted}>&mdash;</span>
+        ) : (
+          <span className={styles.discount}>{formatCurrency(discount)}</span>
+        )}
+      </div>
       {isAdmin ? <CabinRowActions cabin={cabin} /> : <div />}
     </Table.Row>
   );
