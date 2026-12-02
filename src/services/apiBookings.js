@@ -4,30 +4,14 @@ import supabase from "./supabase";
 // Preserve JS consumers; statistics/activity queries and mutations keep their contracts.
 export { getBookings, getBooking } from "./apiBookingReads";
 
-// Returns all BOOKINGS that are were created after the given date. Useful to get bookings created in the last 30 days, for example.
-export async function getBookingsAfterDate(date) {
+// Stays with at least one night between firstDay and lastDay (ISO timestamps at
+// UTC midnight). Only the fields the dashboard needs are selected.
+export async function getStaysInPeriod(firstDay, lastDay) {
   const { data, error } = await supabase
     .from("bookings")
-    .select("created_at, totalPrice, extrasPrice")
-    .gte("created_at", date)
-    .lte("created_at", getToday({ end: true }));
-
-  if (error) {
-    console.error(error);
-    throw new Error("Bookings could not get loaded");
-  }
-
-  return data;
-}
-
-// Returns all STAYS that are were created after the given date
-export async function getStaysAfterDate(date) {
-  const { data, error } = await supabase
-    .from("bookings")
-    // .select('*')
-    .select("*, guests(fullName)")
-    .gte("startDate", date)
-    .lte("startDate", getToday());
+    .select("id, startDate, endDate, numNights, status, cabinPrice, extrasPrice")
+    .lte("startDate", lastDay)
+    .gt("endDate", firstDay);
 
   if (error) {
     console.error(error);

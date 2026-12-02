@@ -36,9 +36,9 @@ const FilterButton = styled.button`
 `;
 
 // 
-function Filter({ filterField, options }) {
+function Filter({ filterField, options, defaultValue = options.at(0).value }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentFilter = searchParams.get(filterField) || options.at(0).value;
+  const currentFilter = searchParams.get(filterField) || defaultValue;
 
   function handleClick(value) {
     searchParams.set(filterField, value);

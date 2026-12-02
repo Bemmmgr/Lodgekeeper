@@ -73,17 +73,16 @@ describe("detail API", () => {
   });
 });
 
-describe("unchanged Dashboard/activity projections", () => {
+describe("Dashboard/activity projections", () => {
   it.each([
-    ["bookings", "created_at, totalPrice, extrasPrice"],
-    ["stays", "*, guests(fullName)"],
+    ["period", "id, startDate, endDate, numNights, status, cabinPrice, extrasPrice"],
     ["today", "*, guests(fullName, nationality, countryFlag)"],
   ])("keeps %s data and select shape", async (kind, select) => {
     const data = [{ created_at: "2026-11-01", totalPrice: 42 }];
     const query = supabaseQuery({ data, error: null });
     db.from.mockReturnValue(query);
-    const result = kind === "bookings" ? await legacy.getBookingsAfterDate("2026-11-01")
-      : kind === "stays" ? await legacy.getStaysAfterDate("2026-11-01")
+    const result = kind === "period"
+      ? await legacy.getStaysInPeriod("2026-11-01T00:00:00.000Z", "2026-11-30T00:00:00.000Z")
       : await legacy.getStaysTodayActivity();
     expect(result).toBe(data);
     expect(query.select).toHaveBeenCalledWith(select);

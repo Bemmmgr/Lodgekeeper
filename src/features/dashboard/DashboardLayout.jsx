@@ -1,13 +1,18 @@
 import styled from "styled-components";
-import { useRecentBookings } from "./useRecentBookings";
 import Spinner from "../../ui/Spinner";
-import { useRecentStays } from "./useRecentStays";
 import Stats from "./Stats";
 import { useCabins } from "../cabins/useCabins";
 import SalesChart from "./SalesChart";
 import DurationChart from "./DurationChart";
 import TodayActivity from "../check-in-out/TodayActivity";
 import CabinQueryError from "../cabins/CabinQueryError";
+import { useDashboardStays } from "./useDashboardStays";
+import {
+  arrivalsInPeriod,
+  chartGranularity,
+  computeStayMetrics,
+  revenueSeries,
+} from "./dashboardMetrics";
 
 const StyledDashboardLayout = styled.div`
   display: grid;
@@ -17,18 +22,17 @@ const StyledDashboardLayout = styled.div`
 `;
 
 function DashboardLayout() {
-  // 
-  const { isLoading: isLoading1, bookings } = useRecentBookings();
-  const { isLoading: isLoading2, confirmedStays, numDays } = useRecentStays();
+  const { isLoading: isLoadingStays, isError: staysError, stays, period } =
+    useDashboardStays();
   const {
     cabins,
-    isLoading: isLoading3,
+    isLoading: isLoadingCabins,
     isError: cabinsError,
     isFetching: cabinsFetching,
     refetch: refetchCabins,
   } = useCabins();
 
-  if (isLoading1 || isLoading2 || isLoading3) return <Spinner />;
+  if (isLoadingStays || isLoadingCabins) return <Spinner />;
   if (cabinsError || !cabins)
     return (
       <CabinQueryError
@@ -36,18 +40,21 @@ function DashboardLayout() {
         isRetrying={cabinsFetching}
       />
     );
+  if (staysError || !stays)
+    return <p role="alert">Bookings could not be loaded.</p>;
+
+  const metrics = computeStayMetrics(stays, cabins.length, period);
 
   return (
     <StyledDashboardLayout>
-      <Stats
-        bookings={bookings}
-        confirmedStays={confirmedStays}
-        numDays={numDays}
-        cabinCount={cabins.length}
-      />
+      <Stats metrics={metrics} />
       <TodayActivity />
-      <DurationChart confirmedStays={confirmedStays} />
-      <SalesChart bookings={bookings} numDays={numDays} />
+      <DurationChart stays={arrivalsInPeriod(stays, period)} />
+      <SalesChart
+        series={revenueSeries(stays, period)}
+        period={period}
+        granularity={chartGranularity(period)}
+      />
     </StyledDashboardLayout>
   );
 }

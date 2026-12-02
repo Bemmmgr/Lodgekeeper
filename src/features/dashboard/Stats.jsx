@@ -2,51 +2,41 @@ import { formatCurrency } from "../../utils/helpers";
 import Stat from "./Stat";
 import {
   HiOutlineBanknotes,
-  HiOutlineBriefcase,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
+  HiOutlineHomeModern,
 } from "react-icons/hi2";
 
-// displaying statistics
-function Stats({ bookings, confirmedStays, numDays, cabinCount }) {
-  // 1.
-  const numBookings = bookings.length;
-  // 2.
-  const sales = bookings.reduce((acc, cur) => acc + cur.totalPrice, 0);
-  // 3.
-  const checkins = confirmedStays.length;
-  // 4.
-  const occupation =
-    cabinCount === 0
-      ? null
-      : confirmedStays.reduce((acc, cur) => acc + cur.numNights, 0) /
-        (numDays * cabinCount);
+const percent = (value) =>
+  value === null ? "—" : `${Math.round(value * 100)}%`;
+const money = (value) => (value === null ? "—" : formatCurrency(value));
 
+function Stats({ metrics }) {
   return (
     <>
       <Stat
-        title="Bookings"
-        color="blue"
-        icon={<HiOutlineBriefcase />}
-        value={numBookings}
-      />
-      <Stat
-        title="Sales"
+        title="Revenue"
         color="green"
         icon={<HiOutlineBanknotes />}
-        value={formatCurrency(sales)}
+        value={money(metrics.totalRevenue)}
       />
       <Stat
-        title="Check-ins"
-        color="indigo"
-        icon={<HiOutlineCalendarDays />}
-        value={checkins}
-      />
-      <Stat
-        title="Occupancy rate"
+        title="Occupancy"
         color="yellow"
         icon={<HiOutlineChartBar />}
-        value={occupation === null ? "—" : Math.round(occupation * 100)}
+        value={percent(metrics.occupancy)}
+      />
+      <Stat
+        title="Avg. daily rate"
+        color="blue"
+        icon={<HiOutlineCalendarDays />}
+        value={money(metrics.adr)}
+      />
+      <Stat
+        title="RevPAR"
+        color="indigo"
+        icon={<HiOutlineHomeModern />}
+        value={money(metrics.revpar)}
       />
     </>
   );

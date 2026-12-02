@@ -141,14 +141,14 @@ function prepareData(startData, stays) {
   return data;
 }
 
-function DurationChart({ confirmedStays }) {
+function DurationChart({ stays }) {
   const { isDarkMode } = useDarkMode();
   const startData = isDarkMode ? startDataDark : startDataLight;
-  const data = prepareData(startData, confirmedStays);
+  const data = prepareData(startData, stays);
 
   return (
     <ChartBox>
-      <Heading as="h2">Stay duration summary</Heading>
+      <Heading as="h2">Length of stay (arrivals)</Heading>
       <ResponsiveContainer width="100%" height={240}>
         <PieChart>
           <Pie

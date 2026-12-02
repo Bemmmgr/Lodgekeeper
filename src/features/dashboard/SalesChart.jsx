@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { eachDayOfInterval, format, isSameDay, subDays } from "date-fns";
+import { formatDay } from "./dashboardMetrics";
 
 const StyledSalesChart = styled(DashboardBox)`
   grid-column: 1 / -1;
@@ -23,36 +23,27 @@ const StyledSalesChart = styled(DashboardBox)`
   }
 `;
 
-// display charts with rechart library
-function SalesChart({ bookings, numDays }) {
-  const { isDarkMode } = useDarkMode();
+const currency = (value) =>
+  new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(value);
 
-  const allDates = eachDayOfInterval({
-    start: subDays(new Date(), numDays - 1),
-    end: new Date(),
-  });
-  const data = allDates.map((date) => {
-    return {
-      label: format(date, "MMM dd"),
-      totalSales: bookings
-        .filter((booking) => isSameDay(date, new Date(booking.created_at)))
-        .reduce((acc, cur) => acc + cur.totalPrice, 0),
-      extrasSales: bookings
-        .filter((booking) => isSameDay(date, new Date(booking.created_at)))
-        .reduce((acc, cur) => acc + cur.extrasPrice, 0),
-    };
-  });
+// Revenue per night of stay; one point per day, or per week for long periods
+function SalesChart({ series, period, granularity }) {
+  const { isDarkMode } = useDarkMode();
 
   const colors = isDarkMode
     ? {
-        totalSales: { stroke: "#4f46e5", fill: "#4f46e5" },
-        extrasSales: { stroke: "#22c55e", fill: "#22c55e" },
+        room: { stroke: "#4f46e5", fill: "#4f46e5" },
+        extras: { stroke: "#22c55e", fill: "#22c55e" },
         text: "#e5e7eb",
         background: "#18212f",
       }
     : {
-        totalSales: { stroke: "#4f46e5", fill: "#c7d2fe" },
-        extrasSales: { stroke: "#16a34a", fill: "#dcfce7" },
+        room: { stroke: "#4f46e5", fill: "#c7d2fe" },
+        extras: { stroke: "#16a34a", fill: "#dcfce7" },
         text: "#374151",
         background: "#fff",
       };
@@ -60,41 +51,46 @@ function SalesChart({ bookings, numDays }) {
   return (
     <StyledSalesChart>
       <Heading as="h2">
-        Sales from {format(allDates.at(0), "MMM dd yyyy")} &mdash;{" "}
-        {format(allDates.at(-1), "MMM dd yyyy")}
+        Revenue {formatDay(period.firstDay)} &mdash; {formatDay(period.lastDay)}
+        {granularity === "week" ? " (weekly)" : ""}
       </Heading>
 
       <ResponsiveContainer height={300} width="100%">
-        <AreaChart data={data}>
+        <AreaChart data={series}>
           <XAxis
             dataKey="label"
             tick={{ fill: colors.text }}
             tickLine={{ stroke: colors.text }}
+            minTickGap={16}
           />
           <YAxis
-            unit="$"
+            tickFormatter={currency}
             tick={{ fill: colors.text }}
             tickLine={{ stroke: colors.text }}
+            width={72}
           />
           <CartesianGrid strokeDasharray="4" />
-          <Tooltip contentStyle={{ backgroundColor: colors.background }} />
-          <Area
-            dataKey="totalSales"
-            type="monotone"
-            stroke={colors.totalSales.stroke}
-            fill={colors.totalSales.fill}
-            strokeWidth={2}
-            name="Total Sales"
-            unit="$"
+          <Tooltip
+            formatter={(value) => currency(value)}
+            contentStyle={{ backgroundColor: colors.background }}
           />
           <Area
-            dataKey="extrasSales"
+            dataKey="room"
             type="monotone"
-            stroke={colors.extrasSales.stroke}
-            fill={colors.extrasSales.fill}
+            stroke={colors.room.stroke}
+            fill={colors.room.fill}
             strokeWidth={2}
-            name="Extras Sales"
-            unit="$"
+            name="Accommodation"
+            stackId="revenue"
+          />
+          <Area
+            dataKey="extras"
+            type="monotone"
+            stroke={colors.extras.stroke}
+            fill={colors.extras.fill}
+            strokeWidth={2}
+            name="Extras"
+            stackId="revenue"
           />
         </AreaChart>
       </ResponsiveContainer>
