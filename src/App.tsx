@@ -1,26 +1,30 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
-import Dashboard from "./pages/Dashboard";
-import Bookings from "./pages/Bookings";
-import Cabins from "./pages/Cabins";
-import Users from "./pages/Users";
-import Settings from "./pages/Settings";
-import Account from "./pages/Account";
-import Login from "./pages/Login";
-import SetPassword from "./pages/SetPassword";
 import AppLayout from "./ui/AppLayout";
-import Booking from "./pages/Booking";
-import NewBooking from "./pages/NewBooking";
-import Calendar from "./pages/Calendar";
-import Checkin from "./pages/Checkin";
-import PageNotFound from "./pages/PageNotFound";
 import ProtectedRoute from "./ui/ProtectedRoute";
 import StaffGate from "./features/staff/StaffGate";
 import AdminOnly from "./features/staff/AdminOnly";
 import { DarkModeProvider } from "./context/DarkModeContext";
+import FullPageSpinner from "./ui/FullPageSpinner";
+
+// Each page is its own chunk, so the first visit only downloads the page it opens
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Bookings = lazy(() => import("./pages/Bookings"));
+const Cabins = lazy(() => import("./pages/Cabins"));
+const Users = lazy(() => import("./pages/Users"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Account = lazy(() => import("./pages/Account"));
+const Login = lazy(() => import("./pages/Login"));
+const SetPassword = lazy(() => import("./pages/SetPassword"));
+const Booking = lazy(() => import("./pages/Booking"));
+const NewBooking = lazy(() => import("./pages/NewBooking"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const Checkin = lazy(() => import("./pages/Checkin"));
+const PageNotFound = lazy(() => import("./pages/PageNotFound"));
 
 // Data is refetched whenever it is used again, so staff see other changes quickly
 const queryClient = new QueryClient({
@@ -34,6 +38,7 @@ function App() {
         <ReactQueryDevtools initialIsOpen={false} position="bottom-right" />
 
         <BrowserRouter>
+          <Suspense fallback={<FullPageSpinner />}>
           <Routes>
             <Route
               element={
@@ -76,6 +81,7 @@ function App() {
             <Route path="set-password" element={<SetPassword />} />
             <Route path="*" element={<PageNotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
 
         <Toaster

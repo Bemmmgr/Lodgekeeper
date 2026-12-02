@@ -1,8 +1,7 @@
-import Spinner from "./Spinner";
+import FullPageSpinner from "./FullPageSpinner";
 import { useUser } from "../features/authentication/useUser";
 import { useNavigate } from "react-router-dom";
 import { useEffect, type ReactNode } from "react";
-import styles from "./AuthLayout.module.css";
 
 /** Renders its children only for a signed-in user; otherwise goes to /login. */
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -20,12 +19,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   );
 
   // 2. While loading, show a spinner
-  if (isLoading)
-    return (
-      <div className={styles.fullPage}>
-        <Spinner />
-      </div>
-    );
+  if (isLoading) return <FullPageSpinner />;
 
   // 4. if there is a user, render app
   return isAuthenticated ? <>{children}</> : null;

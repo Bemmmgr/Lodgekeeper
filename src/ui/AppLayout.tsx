@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import Spinner from "./Spinner";
 import Sidebar from "./Sidebar";
 import styles from "./AppLayout.module.css";
 
@@ -8,7 +10,10 @@ function AppLayout() {
       <Sidebar />
       <main className={styles.main}>
         <div className={styles.content}>
-          <Outlet />
+          {/* Keeps the sidebar on screen while the next page loads */}
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>
