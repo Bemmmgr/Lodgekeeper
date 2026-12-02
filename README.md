@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. The project needs `cabins`, `guests`, `bookings` and `settings` tables. In development builds, the sidebar shows a sample-data tool that resets the tables with seed data.
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. The project needs `cabins`, `guests`, `bookings` and `settings` tables. Row-level security and storage policies are in [`supabase/policies.sql`](supabase/policies.sql); run it once in the Supabase SQL Editor. Public sign-up should be disabled in the Auth settings, because every signed-in user is treated as staff. In development builds, the sidebar shows a sample-data tool that resets the tables with seed data.
 
 ## Scripts
 
@@ -68,6 +68,6 @@ src/
 
 ## Known limitations
 
-- There is one role (signed-in staff member); data access relies on Supabase row-level security.
+- There is one role: every signed-in user is a staff member with full access (see `supabase/policies.sql`). Staff accounts are created by an admin; the in-app sign-up form needs public sign-up and is due to be replaced by invitations.
 - Dashboard "sales" adds up booking totals by creation date, not received payments.
 - Tests cover units and component integration with a mocked Supabase client; there are no end-to-end tests yet.
