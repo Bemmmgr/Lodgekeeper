@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
-import { NavLink } from "react-router-dom";
-import { Tooltip } from "radix-ui";
+import { NavLink, useNavigate } from "react-router-dom";
+import { DropdownMenu, Tooltip } from "radix-ui";
 import {
   HiOutlineArrowRightOnRectangle,
   HiOutlineCalendarDays,
+  HiOutlineChevronUpDown,
   HiOutlineCog6Tooth,
   HiOutlineHome,
   HiOutlineHomeModern,
@@ -65,65 +66,57 @@ function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: 
   );
 }
 
-function Person() {
+/** The signed-in person; opens a menu with account, dark mode and log out. */
+function AccountMenu() {
   const { user } = useUser();
   const staff = useCurrentStaff();
+  const navigate = useNavigate();
+  const { isDarkMode, toggleDarkMode } = useDarkMode();
+  const { logout, isLoading } = useLogout();
   const profile = user ? userProfile(user) : { fullName: "", avatar: null };
   const name = profile.fullName || staff?.full_name || user?.email || "Staff member";
 
   return (
-    <div className={styles.person}>
-      {profile.avatar ? (
-        <img className={styles.avatar} src={profile.avatar} alt="" />
-      ) : (
-        <span className={styles.avatar} aria-hidden="true">
-          {initials(name)}
-        </span>
-      )}
-      <span className={`${styles.label} ${styles.personText}`}>
-        <span className={styles.name}>{name}</span>
-        {staff && <span className={styles.role}>{ROLE_LABEL[staff.role]}</span>}
-      </span>
-    </div>
-  );
-}
-
-function AccountActions({ collapsed }: { collapsed: boolean }) {
-  const { isDarkMode, toggleDarkMode } = useDarkMode();
-  const { logout, isLoading } = useLogout();
-  const hint = (label: string, control: ReactElement) => (collapsed ? <Hint label={label}>{control}</Hint> : control);
-
-  return (
-    <ul className={styles.list}>
-      <li>
-        {hint(
-          "Account",
-          <NavLink to="/account" className={styles.item}>
-            <HiOutlineUserCircle />
-            <span className={styles.label}>Account</span>
-          </NavLink>,
-        )}
-      </li>
-      <li>
-        {hint(
-          "Dark mode",
-          <button type="button" role="switch" aria-checked={isDarkMode} className={styles.item} onClick={toggleDarkMode}>
-            {isDarkMode ? <HiOutlineSun /> : <HiOutlineMoon />}
-            <span className={styles.label}>Dark mode</span>
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button type="button" className={styles.person}>
+          {profile.avatar ? (
+            <img className={styles.avatar} src={profile.avatar} alt="" />
+          ) : (
+            <span className={styles.avatar} aria-hidden="true">
+              {initials(name)}
+            </span>
+          )}
+          <span className={`${styles.label} ${styles.personText}`}>
+            <span className={styles.name}>{name}</span>
+            {staff && <span className={styles.role}>{ROLE_LABEL[staff.role]}</span>}
+          </span>
+          <HiOutlineChevronUpDown className={`${styles.label} ${styles.chevron}`} aria-hidden="true" />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content side="top" align="start" sideOffset={8} className={styles.menu}>
+          <DropdownMenu.Item className={styles.menuItem} onSelect={() => navigate("/account")}>
+            <HiOutlineUserCircle aria-hidden="true" />
+            Account
+          </DropdownMenu.Item>
+          <DropdownMenu.CheckboxItem
+            className={styles.menuItem}
+            checked={isDarkMode}
+            onCheckedChange={toggleDarkMode}
+            onSelect={(event) => event.preventDefault()}
+          >
+            {isDarkMode ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}
+            Dark mode
             <span className={styles.switch} aria-hidden="true" />
-          </button>,
-        )}
-      </li>
-      <li>
-        {hint(
-          "Log out",
-          <button type="button" className={styles.item} disabled={isLoading} onClick={() => logout()}>
-            <HiOutlineArrowRightOnRectangle />
-            <span className={styles.label}>Log out</span>
-          </button>,
-        )}
-      </li>
-    </ul>
+          </DropdownMenu.CheckboxItem>
+          <DropdownMenu.Item className={styles.menuItem} disabled={isLoading} onSelect={() => logout()}>
+            <HiOutlineArrowRightOnRectangle aria-hidden="true" />
+            Log out
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
@@ -158,8 +151,7 @@ function Sidebar() {
         </ul>
 
         <div className={styles.footer}>
-          <AccountActions collapsed={collapsed} />
-          <Person />
+          <AccountMenu />
         </div>
       </nav>
     </Tooltip.Provider>

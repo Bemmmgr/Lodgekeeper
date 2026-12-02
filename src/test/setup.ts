@@ -1,6 +1,17 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
+// jsdom has no layout APIs; Radix popovers (menus, tooltips) need these to mount.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub;
+Element.prototype.scrollIntoView ??= function () {};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= function () {};
+
 // Tests must use fixtures, never the configured live Supabase project.
 beforeEach(() => {
   vi.stubGlobal(

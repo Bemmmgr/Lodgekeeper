@@ -60,14 +60,17 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Expand sidebar" }).getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps account, dark mode and log out one click away", () => {
+  it("opens account, dark mode and log out from the person menu", async () => {
     renderSidebar("admin", true);
-    expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe("/account");
-    const dark = screen.getByRole("switch", { name: "Dark mode" });
+    const trigger = screen.getByRole("button", { name: /Ada Admin/ });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const dark = await screen.findByRole("menuitemcheckbox", { name: "Dark mode" });
     expect(dark.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(dark);
     expect(toggleDarkMode).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(screen.getByRole("menuitem", { name: "Account" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
     expect(logout).toHaveBeenCalledOnce();
   });
 });

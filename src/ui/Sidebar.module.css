@@ -132,16 +132,81 @@ button.item {
   transform: translateX(12px);
 }
 
-.sidebar[data-collapsed="true"] .switch {
-  display: none;
-}
+
 
 .person {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) 10px 0;
+  width: 100%;
   min-width: 0;
+  padding: var(--space-2) 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.person:hover,
+.person[data-state="open"] {
+  background: var(--surface-hover);
+}
+
+.personText {
+  flex: 1;
+  min-width: 0;
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.menu {
+  min-width: 232px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.menuItem svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.menuItem[data-highlighted] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.menuItem[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .avatar {
@@ -217,9 +282,6 @@ button.item {
     clip: rect(0 0 0 0);
   }
 
-  .switch {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
