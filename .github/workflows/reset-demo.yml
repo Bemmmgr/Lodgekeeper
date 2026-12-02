@@ -1,0 +1,33 @@
+name: Reset demo
+
+# Restores the public demo every night: demo accounts, uploads and data.
+# Regular activity also keeps a free Supabase project from being paused.
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run reset-demo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEMO_ADMIN_EMAIL: ${{ vars.DEMO_ADMIN_EMAIL }}
+          DEMO_FRONT_DESK_EMAIL: ${{ vars.DEMO_FRONT_DESK_EMAIL }}
+          DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
