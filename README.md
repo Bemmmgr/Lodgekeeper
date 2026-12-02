@@ -8,6 +8,12 @@ Operations dashboard for a small cabin-rental business. Staff manage cabins and 
 
 Built with React, TypeScript, TanStack Query and Supabase.
 
+![Dashboard with revenue, occupancy, today's arrivals and departures, and length of stay](docs/screenshots/dashboard.png)
+
+| Bookings | Calendar |
+|---|---|
+| ![Bookings list filtered to unconfirmed stays](docs/screenshots/bookings.png) | ![Four-week occupancy calendar, one row per cabin](docs/screenshots/calendar.png) |
+
 ## Features
 
 - **Dashboard**: revenue, occupancy, average daily rate and RevPAR for the last 7–180 days, a revenue chart, length of stay, and today's arrivals and departures.
