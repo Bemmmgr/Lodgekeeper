@@ -310,7 +310,7 @@ function CreateBookingForm() {
 
       {step === "review" && cabin && price && (
         <>
-          <Heading as="h3" type="h3">Review</Heading>
+          <Heading as="h3">Review</Heading>
           <Summary>
             <dt>Cabin</dt><dd>{cabin.name}</dd>
             <dt>Dates</dt><dd>{stay.startDate} to {stay.endDate} ({stayCheck.nights} nights)</dd>

@@ -40,8 +40,10 @@ const StyledHeading = styled.h1`
   line-height: 1.4;
 `;
 
-function Heading({ type, ...props }) {
-  return <StyledHeading $type={type} {...props} />;
+// The style follows `type`, or the rendered element (`as`) when no type is given
+/** @param {{ type?: string; as?: string; [prop: string]: unknown }} props */
+function Heading({ type, as, ...props }) {
+  return <StyledHeading as={as} $type={type ?? as} {...props} />;
 }
 
 export default Heading;

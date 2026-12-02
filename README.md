@@ -73,7 +73,7 @@ flowchart LR
 
 ## Testing
 
-197 tests in 20 files, run with Vitest and React Testing Library.
+198 tests in 21 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
