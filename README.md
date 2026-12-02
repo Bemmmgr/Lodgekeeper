@@ -9,7 +9,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 - **Cabins**: create, edit, duplicate and delete cabins with image upload; filter by discount and sort.
 - **Bookings**: filter by status, sort by date or amount, server-side pagination; booking detail view.
 - **Check-in / check-out**: optional breakfast priced from the app settings, payment confirmation before check-in.
-- **Dashboard**: bookings, sales, check-ins and occupancy for the last 7, 30 or 90 days; sales and stay-length charts; today's arrivals and departures.
+- **Dashboard**: revenue, occupancy, average daily rate (ADR) and revenue per available cabin-night (RevPAR) for the last 7, 30, 90 or 180 days; a revenue chart (daily, or weekly beyond 90 days); length of stay for arrivals; today's arrivals and departures.
 - **Settings and accounts**: business settings; profile, avatar and password updates.
 - **Dark mode**, following the system preference by default.
 
@@ -59,6 +59,8 @@ flowchart LR
 - **Stale data is read-only.** When a background refresh fails, booking lists keep showing cached data with a warning but hide check-in, check-out and delete actions.
 - **Safer image writes.** Cabin images are uploaded before the database write. An uncertain failure is reported to the user instead of triggering a "compensating" delete that could remove an existing cabin.
 - **Separate read, form and write models** for cabins, with a discriminated union for "existing image URL" versus "new file to upload".
+- **Period-correct metrics.** Occupancy and revenue count only the nights of each stay that fall inside the selected period, and only stays that took place, so a stay crossing the period boundary is split rather than counted whole.
+- **Reproducible demo data.** A seeded generator builds six months of history and three months of bookings around today. It enforces the same rules as the app (no overlapping stays, stay length, capacity, pricing) and is checked by tests.
 
 ## Access control
 
@@ -69,11 +71,12 @@ flowchart LR
 
 ## Testing
 
-159 tests in 15 files, run with Vitest and React Testing Library.
+177 tests in 17 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
 - Components and hooks: URL normalisation, pagination recovery, stale-cache behaviour, form submission and failure paths.
+- Dashboard metrics and demo data: period clipping, ADR and RevPAR, weekly aggregation; booking rules for generated data across several days and seeds.
 - Regression tests for fixed bugs, each confirmed to fail on the old code.
 
 Supabase is replaced by test doubles, and any unexpected network request fails the test.
@@ -85,9 +88,8 @@ Requires Node.js 18 or later.
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project.
 3. Create the `cabins`, `guests`, `bookings` and `settings` tables, then run [`supabase/policies.sql`](supabase/policies.sql) in the Supabase SQL Editor. Disable public sign-up in the Auth settings and create a staff user under Authentication → Users.
-4. Start the dev server: `npm run dev`
-
-In development builds, the sidebar shows a sample-data tool that resets the tables with seed data.
+4. Load demo data: add `SEED_EMAIL` and `SEED_PASSWORD` for that staff user to `.env.local`, then run `npm run seed` (`npm run seed -- --dry-run` previews without writing). Cabin photos are read from [`supabase/seed-images/`](supabase/seed-images/README.md).
+5. Start the dev server: `npm run dev`
 
 ## Scripts
 
@@ -98,6 +100,7 @@ In development builds, the sidebar shows a sample-data tool that resets the tabl
 | `npm run typecheck` | Type-check with `tsc --noEmit` |
 | `npm run lint` | Lint JavaScript and TypeScript (zero warnings allowed) |
 | `npm run build` | Type-check, then build for production |
+| `npm run seed` | Replace the data with demo data generated for today |
 
 ## Project structure
 
@@ -107,8 +110,10 @@ src/
   services/   Supabase queries, response parsers and their tests
   ui/         shared components (Modal, Menus and Table use the compound-component pattern)
   pages/      route components
+  seed/       demo data generator and its tests
   test/       fixtures and test helpers
-supabase/     access policies
+scripts/      seed script
+supabase/     access policies, cabin photos for seeding
 ```
 
 ## Roadmap
@@ -116,12 +121,12 @@ supabase/     access policies
 - Staff-created bookings with date-conflict checks and the stay rules from settings
 - Cabin occupancy calendar
 - Admin and front-desk roles, with staff invitations replacing sign-up
-- Realistic demo data and a six-month dashboard range
 - Redesigned interface
 - End-to-end tests, CI and a live demo
 
 ## Known limitations
 
 - There is one role, and every signed-in user has full access. The in-app sign-up form relies on public sign-up, which is disabled; it will be replaced by invitations.
-- Dashboard "sales" adds up booking totals by creation date, not received payments, and occupancy counts whole stays rather than clipping them to the selected period.
+- Revenue is booked value spread over the nights of a stay, not received payments.
+- Demo data is reset by running the seed script; there is no scheduled reset yet.
 - Tests use a mocked Supabase client; there are no end-to-end tests yet.
