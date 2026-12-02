@@ -1,6 +1,6 @@
 .group {
   display: flex;
-  gap: 1.2rem;
+  gap: var(--space-3);
   justify-content: flex-start;
   flex-wrap: wrap;
 }

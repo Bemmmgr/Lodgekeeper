@@ -20,7 +20,7 @@ Built with React, TypeScript, TanStack Query and Supabase.
 
 | Area | Tools |
 |---|---|
-| UI | React 18, styled-components, Recharts, React Icons |
+| UI | React 18, CSS Modules with design tokens, Radix Primitives, Recharts, React Icons, DM Sans (self-hosted) |
 | Language | TypeScript (strict) |
 | Routing | React Router 6 |
 | Server state | TanStack Query 4 |
@@ -67,6 +67,16 @@ flowchart LR
 - **No double bookings.** The form checks availability as dates change, and a Postgres exclusion constraint rejects overlapping stays in the same cabin even if two bookings are saved at the same moment; the app reports that case as "booked in the meantime".
 - **Reproducible demo data.** A seeded generator builds six months of history and three months of bookings around today. It enforces the same rules as the app (no overlapping stays, stay length, capacity, pricing) and is checked by tests.
 
+## Design notes
+
+- **Look.** No cards or borders: sections are separated by space and alignment, list rows by a hover tint. One pine green accent; everything else is neutral. Each page has at most one filled button, its main action.
+- **Tokens.** [`src/styles/tokens.css`](src/styles/tokens.css) holds colour roles (surface, text, accent, status and an ordered green scale for charts), the type scale, spacing on a 4 px grid and radii, with a dark set swapped in by a class on `<html>`. Components read only tokens.
+- **Status colours** are low-saturation and paired with text labels: unconfirmed is timber brown, checked in is pine, checked out is grey.
+- **Charts.** Money charts have a euro y axis. Revenue over time is an area chart; length of stay, a share of a whole, is a ring in one ordered green scale with the average in the middle.
+- **Navigation.** A sidebar instead of a top bar. It collapses to icons with tooltips and remembers the choice; account, dark mode and log out sit in a menu on the signed-in person.
+- **Styling approach.** The app started on styled-components, which entered maintenance mode in 2025. The redesign moved every component to CSS Modules and plain CSS, one page per commit, with both systems side by side until the last page; then styled-components was removed. Interactive pieces (dialogs, dropdown menus, tooltips) use Radix Primitives for focus handling, keyboard support and ARIA, styled with the same tokens.
+- **Accessibility.** Dialogs trap focus and close with Escape; row action menus work with the keyboard; row actions appear on hover and on keyboard focus, and stay visible on touch screens; icon-only buttons have names; focus rings use the accent colour.
+
 ## Access control
 
 - Two roles. **Front desk** staff create and update bookings and guests and check guests in and out. **Admins** can also manage cabins and their images, change settings, delete bookings and guests, and manage staff.
@@ -79,7 +89,7 @@ flowchart LR
 
 ## Testing
 
-238 tests in 31 files, run with Vitest and React Testing Library.
+251 tests in 37 files, run with Vitest and React Testing Library.
 
 - Parsers and query contracts: null handling, invalid responses, allow-lists, page bounds.
 - Service layer: query parameters, error classification, upload-before-write ordering, uncertain write outcomes.
@@ -120,7 +130,8 @@ Requires Node.js 18 or later.
 src/
   features/   cabins, bookings, calendar, check-in-out, dashboard, settings, staff, authentication
   services/   Supabase queries, response parsers and their tests
-  ui/         shared components (Modal, Menus and Table use the compound-component pattern)
+  ui/         shared components on CSS Modules (Modal, Menus and Table use the compound-component pattern)
+  styles/     design tokens and base styles
   pages/      route components
   seed/       demo data generator and its tests
   test/       fixtures and test helpers
@@ -130,7 +141,6 @@ supabase/     roles, access policies, data constraints, the invite-staff functio
 
 ## Roadmap
 
-- Redesigned interface
 - End-to-end tests, CI and a live demo
 
 ## Known limitations
@@ -138,3 +148,5 @@ supabase/     roles, access policies, data constraints, the invite-staff functio
 - Revenue is booked value spread over the nights of a stay, not received payments.
 - Demo data is reset by running the seed script; there is no scheduled reset yet.
 - Tests use a mocked Supabase client; there are no end-to-end tests yet.
+- The app ships as one JavaScript bundle of about 1 MB; routes are not split yet.
+- The layout works down to tablet width; phone layouts are not designed yet.

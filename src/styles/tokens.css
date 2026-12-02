@@ -1,7 +1,6 @@
 /*
  * Design tokens for the redesign. Components on CSS Modules read only these.
  * Light values sit on :root; .dark-mode on <html> (DarkModeProvider) swaps them.
- * Sizes are px: the legacy styled-components keep html at 62.5% until they are gone.
  */
 :root {
   --font-sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
