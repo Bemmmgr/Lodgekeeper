@@ -88,28 +88,42 @@ function Person() {
   );
 }
 
-function AccountActions() {
+function AccountActions({ collapsed }: { collapsed: boolean }) {
   const { isDarkMode, toggleDarkMode } = useDarkMode();
   const { logout, isLoading } = useLogout();
+  const hint = (label: string, control: ReactElement) => (collapsed ? <Hint label={label}>{control}</Hint> : control);
 
   return (
-    <div className={styles.actions}>
-      <Hint label="Account">
-        <NavLink to="/account" className={styles.iconButton} aria-label="Account">
-          <HiOutlineUserCircle />
-        </NavLink>
-      </Hint>
-      <Hint label={isDarkMode ? "Light mode" : "Dark mode"}>
-        <button type="button" className={styles.iconButton} aria-label="Dark mode" aria-pressed={isDarkMode} onClick={toggleDarkMode}>
-          {isDarkMode ? <HiOutlineSun /> : <HiOutlineMoon />}
-        </button>
-      </Hint>
-      <Hint label="Log out">
-        <button type="button" className={styles.iconButton} aria-label="Log out" disabled={isLoading} onClick={() => logout()}>
-          <HiOutlineArrowRightOnRectangle />
-        </button>
-      </Hint>
-    </div>
+    <ul className={styles.list}>
+      <li>
+        {hint(
+          "Account",
+          <NavLink to="/account" className={styles.item}>
+            <HiOutlineUserCircle />
+            <span className={styles.label}>Account</span>
+          </NavLink>,
+        )}
+      </li>
+      <li>
+        {hint(
+          "Dark mode",
+          <button type="button" role="switch" aria-checked={isDarkMode} className={styles.item} onClick={toggleDarkMode}>
+            {isDarkMode ? <HiOutlineSun /> : <HiOutlineMoon />}
+            <span className={styles.label}>Dark mode</span>
+            <span className={styles.switch} aria-hidden="true" />
+          </button>,
+        )}
+      </li>
+      <li>
+        {hint(
+          "Log out",
+          <button type="button" className={styles.item} disabled={isLoading} onClick={() => logout()}>
+            <HiOutlineArrowRightOnRectangle />
+            <span className={styles.label}>Log out</span>
+          </button>,
+        )}
+      </li>
+    </ul>
   );
 }
 
@@ -144,8 +158,8 @@ function Sidebar() {
         </ul>
 
         <div className={styles.footer}>
+          <AccountActions collapsed={collapsed} />
           <Person />
-          <AccountActions />
         </div>
       </nav>
     </Tooltip.Provider>

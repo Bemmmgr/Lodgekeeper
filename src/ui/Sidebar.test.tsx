@@ -63,8 +63,8 @@ describe("Sidebar", () => {
   it("keeps account, dark mode and log out one click away", () => {
     renderSidebar("admin", true);
     expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe("/account");
-    const dark = screen.getByRole("button", { name: "Dark mode" });
-    expect(dark.getAttribute("aria-pressed")).toBe("true");
+    const dark = screen.getByRole("switch", { name: "Dark mode" });
+    expect(dark.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(dark);
     expect(toggleDarkMode).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
