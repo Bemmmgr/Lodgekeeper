@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import styled, { css } from "styled-components";
+import type { CSSProperties } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import Button from "../../ui/Button";
 import Spinner from "../../ui/Spinner";
@@ -8,160 +8,19 @@ import { useCalendar } from "./useCalendar";
 import { CALENDAR_DAYS, calendarDays, calendarMonths, calendarRows, windowOccupancy, type CalendarBar } from "./calendarLayout";
 import { dayNumber, dayToDateInput } from "../../utils/days";
 import { formatDay } from "../dashboard/dashboardMetrics";
+import { cx } from "../../utils/cx";
+import styles from "./Calendar.module.css";
 
 const STATUS_LABEL: Record<string, string> = {
   unconfirmed: "Unconfirmed",
   "checked-in": "Checked in",
   "checked-out": "Checked out",
 };
-const STATUS_COLOR: Record<string, string> = { unconfirmed: "blue", "checked-in": "green", "checked-out": "silver" };
-
-const Toolbar = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-`;
-const NavGroup = styled.div`
-  display: flex;
-  gap: 0.4rem;
-  & button {
-    display: flex;
-    align-items: center;
-    min-height: 3.2rem;
-  }
-  & svg {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-`;
-const RangeLabel = styled.p`
-  font-weight: 500;
-  min-width: 22rem;
-`;
-const Muted = styled.span`
-  color: var(--color-grey-500);
-  font-size: 1.4rem;
-`;
-const Legend = styled.ul`
-  display: flex;
-  gap: 1.6rem;
-  list-style: none;
-  margin-left: auto;
-  font-size: 1.3rem;
-  color: var(--color-grey-600);
-  & li { display: flex; align-items: center; gap: 0.6rem; }
-`;
-const Swatch = styled.span<{ $color: string }>`
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 3px;
-  background: var(--color-${(p) => p.$color}-100);
-  border: 1px solid var(--color-${(p) => p.$color}-700);
-`;
-const Scroller = styled.div`
-  overflow-x: auto;
-  background: var(--color-grey-0);
-  border: 1px solid var(--color-grey-100);
-  border-radius: var(--border-radius-md);
-`;
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: 12rem repeat(${CALENDAR_DAYS}, minmax(3.6rem, 1fr));
-  min-width: calc(12rem + ${CALENDAR_DAYS} * 3.6rem);
-`;
-const CornerCell = styled.div`
-  grid-row: 1 / span 2;
-  grid-column: 1;
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  background: var(--color-grey-0);
-  border-bottom: 1px solid var(--color-grey-100);
-`;
-const MonthCell = styled.div<{ $column: number; $span: number }>`
-  grid-row: 1;
-  grid-column: ${(p) => p.$column + 2} / span ${(p) => p.$span};
-  padding: 0.6rem 0.6rem 0;
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: var(--color-grey-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border-left: 1px solid var(--color-grey-100);
-`;
-const DayHeader = styled.div<{ $column: number; $today: boolean; $weekend: boolean }>`
-  grid-row: 2;
-  grid-column: ${(p) => p.$column + 2};
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.6rem 0;
-  font-size: 1.2rem;
-  border-bottom: 1px solid var(--color-grey-100);
-  color: var(--color-grey-500);
-  background: ${(p) => (p.$weekend ? "var(--color-grey-50)" : "transparent")};
-  & strong { font-size: 1.4rem; color: var(--color-grey-700); }
-  ${(p) => p.$today && css`
-    & strong { color: var(--color-brand-600); }
-    box-shadow: inset 0 -2px 0 var(--color-brand-600);
-  `}
-`;
-const CabinCell = styled.div`
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  padding: 0 1.2rem;
-  font-weight: 500;
-  background: var(--color-grey-0);
-  border-bottom: 1px solid var(--color-grey-100);
-`;
-const Lane = styled.div`
-  grid-column: 2 / -1;
-  display: grid;
-  grid-template-columns: repeat(${CALENDAR_DAYS}, minmax(3.6rem, 1fr));
-  grid-template-rows: 4.4rem;
-  border-bottom: 1px solid var(--color-grey-100);
-`;
-const DayCell = styled.div<{ $column: number; $weekend: boolean; $today: boolean }>`
-  grid-row: 1;
-  grid-column: ${(p) => p.$column + 1};
-  background: ${(p) => (p.$weekend ? "var(--color-grey-50)" : "transparent")};
-  border-left: 1px solid var(--color-grey-100);
-  ${(p) => p.$today && css`box-shadow: inset 2px 0 0 var(--color-brand-600);`}
-`;
-const FreeLink = styled(Link)`
-  display: block;
-  height: 100%;
-  &:hover { background: var(--color-brand-50); }
-`;
-const Bar = styled(Link)<{ $column: number; $span: number; $color: string; $openStart: boolean; $openEnd: boolean }>`
-  grid-row: 1;
-  grid-column: ${(p) => p.$column + 1} / span ${(p) => p.$span};
-  z-index: 1;
-  margin: 0.6rem 0.2rem;
-  padding: 0 0.8rem;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  font-size: 1.3rem;
-  & span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  font-weight: 500;
-  color: var(--color-${(p) => p.$color}-700);
-  background: var(--color-${(p) => p.$color}-100);
-  border: 1px solid var(--color-${(p) => p.$color}-700);
-  border-radius: ${(p) => `${p.$openStart ? 0 : 6}px ${p.$openEnd ? 0 : 6}px ${p.$openEnd ? 0 : 6}px ${p.$openStart ? 0 : 6}px`};
-  ${(p) => p.$openStart && css`border-left-style: dashed;`}
-  ${(p) => p.$openEnd && css`border-right-style: dashed;`}
-  &:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 1px; }
-`;
+const SWATCH: Record<string, string> = {
+  "checked-in": "var(--accent-fill)",
+  unconfirmed: "var(--status-unconfirmed-fg)",
+  "checked-out": "var(--status-checked-out-fg)",
+};
 
 function barLabel(bar: CalendarBar, cabinName: string) {
   const status = STATUS_LABEL[bar.status] ?? bar.status;
@@ -194,81 +53,102 @@ function OccupancyCalendar() {
   const share = windowOccupancy(rows);
   const today = dayNumber(new Date());
   const lastDay = firstDay + CALENDAR_DAYS - 1;
+  const at = (column: number, span = 1): CSSProperties => ({ gridColumn: `${column} / span ${span}` });
 
   return (
     <>
-      <Toolbar>
-        <NavGroup>
-          <Button size="small" variation="secondary" aria-label="Previous week" title="Previous week" onClick={() => goTo(firstDay - 7)}>
-            <HiChevronLeft />
+      <div className={styles.header}>
+        <h1 className={styles.title}>Calendar</h1>
+        <div className={styles.nav}>
+          <Button className={styles.iconButton} variation="ghost" aria-label="Previous week" onClick={() => goTo(firstDay - 7)}>
+            <HiChevronLeft aria-hidden="true" />
           </Button>
-          <Button size="small" variation="secondary" onClick={() => goTo(null)}>Today</Button>
-          <Button size="small" variation="secondary" aria-label="Next week" title="Next week" onClick={() => goTo(firstDay + 7)}>
-            <HiChevronRight />
+          <p className={styles.range} aria-live="polite">
+            {formatDay(firstDay)} – {formatDay(lastDay)}
+          </p>
+          <Button className={styles.iconButton} variation="ghost" aria-label="Next week" onClick={() => goTo(firstDay + 7)}>
+            <HiChevronRight aria-hidden="true" />
           </Button>
-        </NavGroup>
-        <RangeLabel aria-live="polite">
-          {formatDay(firstDay)} – {formatDay(lastDay)}{" "}
-          <Muted>{share === null ? "" : `· ${Math.round(share * 100)}% booked${isFetching ? " · updating…" : ""}`}</Muted>
-        </RangeLabel>
-        <Legend aria-label="Legend">
-          {Object.entries(STATUS_LABEL).map(([status, label]) => (
-            <li key={status}><Swatch $color={STATUS_COLOR[status]} />{label}</li>
-          ))}
-        </Legend>
-      </Toolbar>
+          <Button variation="soft" onClick={() => goTo(null)}>
+            Today
+          </Button>
+        </div>
+      </div>
 
-      <Scroller>
-        <Grid aria-label="Cabin occupancy calendar">
-          <CornerCell />
+      <div className={styles.summary}>
+        <span>
+          {share === null ? "" : `${Math.round(share * 100)}% of nights booked in these four weeks`}
+          {isFetching ? " · updating…" : ""}
+        </span>
+        <ul className={styles.legend} aria-label="Legend">
+          {Object.entries(STATUS_LABEL).map(([status, label]) => (
+            <li key={status}>
+              <span className={styles.swatch} style={{ background: SWATCH[status] }} />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className={styles.scroller}>
+        <div className={styles.grid} style={{ "--days": CALENDAR_DAYS } as CSSProperties} aria-label="Cabin occupancy calendar">
+          <div className={styles.corner} />
           {calendarMonths(days).map((month) => (
-            <MonthCell key={month.column} $column={month.column} $span={month.span}>{month.label}</MonthCell>
+            <div key={month.column} className={styles.month} style={at(month.column + 2, month.span)}>
+              {month.label}
+            </div>
           ))}
           {days.map((d, column) => (
-            <DayHeader key={d.day} $column={column} $today={d.isToday} $weekend={d.isWeekend} aria-current={d.isToday ? "date" : undefined}>
+            <div
+              key={d.day}
+              className={cx(styles.day, d.isWeekend && styles.weekend, d.isToday && styles.today)}
+              style={at(column + 2)}
+              aria-current={d.isToday ? "date" : undefined}
+            >
               <span>{d.weekday}</span>
               <strong>{d.dayOfMonth}</strong>
-            </DayHeader>
+            </div>
           ))}
 
           {rows.map((row) => {
             const name = row.cabin.name ?? `Cabin ${row.cabin.id}`;
             const free = new Set(row.freeColumns);
             return [
-              <CabinCell key={`name-${row.cabin.id}`}>{name}</CabinCell>,
-              <Lane key={`lane-${row.cabin.id}`} aria-label={`${name}: ${row.bars.length} stays in view`}>
+              <div key={`name-${row.cabin.id}`} className={styles.cabin}>
+                {name}
+              </div>,
+              <div key={`lane-${row.cabin.id}`} className={styles.lane} aria-label={`${name}: ${row.bars.length} stays in view`}>
                 {days.map((d, column) => (
-                  <DayCell key={d.day} $column={column} $weekend={d.isWeekend} $today={d.isToday}>
+                  <div key={d.day} className={cx(styles.night, d.isWeekend && styles.weekend)} style={at(column + 1)}>
                     {free.has(column) && d.day >= today && (
-                      <FreeLink
+                      <Link
+                        className={styles.free}
                         to={`/bookings/new?cabin=${row.cabin.id}&start=${d.date}`}
                         tabIndex={-1}
                         aria-label={`New booking: ${name} from ${formatDay(d.day)}`}
                         title={`New booking: ${name} from ${formatDay(d.day)}`}
                       />
                     )}
-                  </DayCell>
+                  </div>
                 ))}
                 {row.bars.map((bar) => (
-                  <Bar
+                  <Link
                     key={bar.bookingId}
                     to={`/bookings/${bar.bookingId}`}
-                    $column={bar.column}
-                    $span={bar.span}
-                    $color={STATUS_COLOR[bar.status] ?? "grey"}
-                    $openStart={bar.startsBefore}
-                    $openEnd={bar.endsAfter}
+                    className={cx(styles.bar, styles[bar.status], bar.startsBefore && styles.openStart, bar.endsAfter && styles.openEnd)}
+                    style={at(bar.column + 1, bar.span)}
                     aria-label={barLabel(bar, name)}
                     title={barLabel(bar, name)}
                   >
                     <span>{bar.guestName}</span>
-                  </Bar>
+                  </Link>
                 ))}
-              </Lane>,
+              </div>,
             ];
           })}
-        </Grid>
-      </Scroller>
+          <div className={styles.end} />
+        </div>
+      </div>
     </>
   );
 }
