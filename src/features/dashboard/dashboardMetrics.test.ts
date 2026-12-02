@@ -123,8 +123,8 @@ describe("revenue series", () => {
     const series = revenueSeries([stay("2026-06-29", "2026-07-02")], period);
     expect(chartGranularity(period)).toBe("day");
     expect(series).toHaveLength(7);
-    expect(series[0]?.label).toBe("24 Jun");
-    expect(series[series.length - 1]).toEqual({ label: "30 Jun", room: 100, extras: 20 });
+    expect(series[0]?.label).toBe("Jun 24");
+    expect(series[series.length - 1]).toEqual({ label: "Jun 30", room: 100, extras: 20 });
   });
 
   it("charts 180 days per week and keeps the totals", () => {

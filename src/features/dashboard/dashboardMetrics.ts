@@ -154,7 +154,7 @@ export function arrivalsInPeriod<T extends StayRow>(stays: T[], period: Dashboar
   });
 }
 
-const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function formatDay(day: number): string {
   return dayLabel.format(new Date(day * DAY_MS));
