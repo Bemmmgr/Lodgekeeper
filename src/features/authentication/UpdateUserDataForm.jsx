@@ -20,12 +20,18 @@ function UpdateUserDataForm() {
 
   const { updateUser, isUpdating } = useUpdateUser();
 
-  const [fullName, setFullName] = useState(currentFullName);
+  // Accounts created by an admin may have no name yet
+  const [fullName, setFullName] = useState(currentFullName ?? "");
   const [avatar, setAvatar] = useState(null);
+  const [nameError, setNameError] = useState("");
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!fullName) return;
+    if (!fullName.trim()) {
+      setNameError("Full name is required");
+      return;
+    }
+    setNameError("");
     updateUser(
       { fullName, avatar },
       {
@@ -38,8 +44,9 @@ function UpdateUserDataForm() {
   }
 
   function handleCancel() {
-    setFullName(currentFullName);
+    setFullName(currentFullName ?? "");
     setAvatar(null);
+    setNameError("");
   }
 
   return (
@@ -48,7 +55,7 @@ function UpdateUserDataForm() {
         <Input value={email} disabled />
       </FormRow>
 
-      <FormRow label="Full name">
+      <FormRow label="Full name" error={nameError}>
         <Input
           type="text"
           value={fullName}
@@ -77,7 +84,7 @@ function UpdateUserDataForm() {
         >
           Cancel
         </Button>
-        <Button>Update account</Button>
+        <Button disabled={isUpdating}>Update account</Button>
       </FormRow>
     </Form>
   );
